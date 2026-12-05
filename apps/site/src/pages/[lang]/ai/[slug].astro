@@ -1,0 +1,148 @@
+---
+import InstallBox from '../../../components/InstallBox.astro';
+import Base from '../../../layouts/Base.astro';
+import { getArticles } from '../../../lib/content';
+import { absoluteUrl, formatDate, LOCALES, localePath, t, type Locale } from '../../../lib/i18n';
+import { embeddedSkills, renderMarkdown } from '../../../lib/markdown';
+import { breadcrumbs, softwareSourceCode } from '../../../lib/seo';
+import { fileTree, getSkills, installCommand, mcpConfig } from '../../../lib/skills';
+
+export async function getStaticPaths() {
+  const skills = await getSkills();
+  return LOCALES.flatMap((lang) => skills.map((skill) => ({ params: { lang, slug: skill.slug } })));
+}
+
+const locale = Astro.params.lang as Locale;
+const skills = await getSkills();
+const skill = skills.find((item) => item.slug === Astro.params.slug);
+if (!skill) throw new Error(`Unknown skill: ${Astro.params.slug ?? ''}`);
+const articles = await getArticles(locale);
+const about = await renderMarkdown(skill.aboutMd, locale);
+const path = `/ai/${skill.slug}/`;
+const typeLabel = { skill: 'ai.typeSkill', agent: 'ai.typeAgent', mcp: 'ai.typeMcp' } as const;
+const relatedSkills = skills.filter((s) => s.slug !== skill.slug && s.category === skill.category).slice(0, 2);
+const relatedArticles = articles.filter((post) => embeddedSkills(post.body_md).includes(skill.slug)).slice(0, 2);
+const meta = [
+  { k: t(locale, 'ai.metaType'), v: t(locale, typeLabel[skill.type]) },
+  ...(skill.category ? [{ k: t(locale, 'ai.metaCategory'), v: skill.category }] : []),
+  ...(skill.updatedAt ? [{ k: t(locale, 'ai.metaUpdated'), v: formatDate(locale, skill.updatedAt) }] : []),
+  ...(skill.license ? [{ k: t(locale, 'ai.metaLicense'), v: skill.license }] : []),
+];
+---
+
+<Base
+  locale={locale}
+  path={path}
+  title={skill.slug}
+  description={skill.description}
+  section="ai"
+  ogImage={absoluteUrl(`/og/${locale}/ai/${skill.slug}.png`)}
+  markdownPath={localePath(locale, `/ai/${skill.slug}.md`)}
+  jsonLd={[
+    softwareSourceCode({
+      locale,
+      path,
+      name: skill.slug,
+      description: skill.description,
+      repoUrl: skill.githubUrl,
+      license: skill.license,
+      updatedAt: skill.updatedAt,
+    }),
+    breadcrumbs(locale, [
+      { name: t(locale, 'nav.ai'), path: '/ai/' },
+      { name: skill.slug, path },
+    ]),
+  ]}
+>
+  <div data-pagefind-body data-pagefind-filter="section:ai">
+    <section class="container-page flex flex-col gap-6 pb-12 pt-14">
+      <a
+        href={localePath(locale, '/ai/')}
+        class="self-start py-2.5 text-[15px] font-medium text-ink-muted"
+        data-pagefind-ignore
+      >
+        {t(locale, 'ai.backToAll')}
+      </a>
+      <span class="eyebrow text-ink-subtle">
+        {t(locale, typeLabel[skill.type])}
+        {skill.category && ` · ${skill.category}`}
+      </span>
+      <h1 class="display text-display-sm">{skill.slug}</h1>
+      <p class="max-w-[720px] text-[21px] leading-[1.55] text-ink-body">{skill.description}</p>
+      {skill.type === 'mcp' ? (
+        <div class="flex max-w-[560px] flex-col gap-3">
+          <p class="text-[15px] text-ink-muted">{t(locale, 'ai.mcpConfig')}</p>
+          <pre class="overflow-x-auto rounded-button bg-code p-5 font-mono text-sm text-code-ink">{mcpConfig(skill.slug)}</pre>
+        </div>
+      ) : (
+        <InstallBox locale={locale} command={installCommand(skill)} githubUrl={skill.githubUrl} />
+      )}
+    </section>
+
+    <section class="container-page pb-24">
+      <div class="flex flex-wrap gap-x-18 gap-y-12 border-t-2 border-ink pt-12">
+        <article class="flex min-w-0 flex-[999_1_600px] flex-col gap-12">
+          {skill.aboutMd && (
+            <div class="flex flex-col gap-3.5">
+              <h2 class="font-display text-[30px] font-bold tracking-[-0.02em]">{t(locale, 'ai.whatItDoes')}</h2>
+              <div class="prose text-lg" lang="en" set:html={about} />
+            </div>
+          )}
+          {skill.prompts.length > 0 && (
+            <div class="flex flex-col gap-3.5">
+              <h2 class="font-display text-[30px] font-bold tracking-[-0.02em]">{t(locale, 'ai.examplePrompts')}</h2>
+              <ul class="flex flex-col gap-2.5" lang="en">
+                {skill.prompts.map((prompt) => (
+                  <li class="whitespace-pre-wrap rounded-card border border-card-border bg-surface px-5 py-4 font-mono text-sm leading-relaxed">
+                    {prompt}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <div class="flex flex-col gap-3.5">
+            <h2 class="font-display text-[30px] font-bold tracking-[-0.02em]">{t(locale, 'ai.whatsInside')}</h2>
+            <pre class="overflow-x-auto whitespace-pre rounded-card bg-code px-6 py-5 font-mono text-sm leading-[1.8] text-code-ink">{fileTree(skill.slug, skill.files)}</pre>
+          </div>
+        </article>
+
+        <aside class="flex flex-[1_1_280px] flex-col gap-8" data-pagefind-ignore>
+          <dl class="flex flex-col">
+            {meta.map((row) => (
+              <div class="flex justify-between gap-4 border-b border-rule py-3.5 text-[15px]">
+                <dt class="text-ink-subtle">{row.k}</dt>
+                <dd class="text-right font-medium">{row.v}</dd>
+              </div>
+            ))}
+          </dl>
+          {(relatedSkills.length > 0 || relatedArticles.length > 0) && (
+            <div class="flex flex-col gap-3">
+              <h2 class="eyebrow">{t(locale, 'ai.related')}</h2>
+              {relatedSkills.map((item) => (
+                <a
+                  href={localePath(locale, `/ai/${item.slug}/`)}
+                  class="flex flex-col gap-1.5 rounded-card border border-card-border bg-surface p-[18px]"
+                >
+                  <span class="font-display text-lg font-bold">{item.slug}</span>
+                  <span class="line-clamp-2 text-sm text-ink-muted">{item.description}</span>
+                </a>
+              ))}
+              {relatedArticles.map((post) => (
+                <a
+                  href={localePath(locale, `/writing/${post.slug}/`)}
+                  lang={post.fallback ? post.lang : undefined}
+                  class="flex flex-col gap-1.5 rounded-card border border-card-border bg-surface p-[18px]"
+                >
+                  <span class="font-display text-lg font-bold">
+                    {t(locale, 'ai.relatedArticle', { title: post.title })}
+                  </span>
+                  <span class="line-clamp-2 text-sm text-ink-muted">{post.summary}</span>
+                </a>
+              ))}
+            </div>
+          )}
+        </aside>
+      </div>
+    </section>
+  </div>
+</Base>

@@ -1,0 +1,97 @@
+---
+import Fallback from '../../../components/Fallback.astro';
+import InstallBox from '../../../components/InstallBox.astro';
+import FilterTabs from '../../../components/islands/FilterTabs';
+import Search from '../../../components/islands/Search';
+import Base from '../../../layouts/Base.astro';
+import { getSettingsText } from '../../../lib/content';
+import { env } from '../../../lib/env';
+import { countLabel, LOCALES, localePath, t, type Locale } from '../../../lib/i18n';
+import { breadcrumbs } from '../../../lib/seo';
+import { getSkills, installAllCommand, installCommand } from '../../../lib/skills';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const locale = Astro.params.lang as Locale;
+const [text, skills] = await Promise.all([getSettingsText(locale), getSkills()]);
+const typeLabel = { skill: 'ai.typeSkill', agent: 'ai.typeAgent', mcp: 'ai.typeMcp' } as const;
+const tabs = [
+  { id: 'all', label: t(locale, 'ai.filterAll') },
+  { id: 'skill', label: t(locale, 'ai.filterSkill') },
+  { id: 'agent', label: t(locale, 'ai.filterAgent') },
+  { id: 'mcp', label: t(locale, 'ai.filterMcp') },
+];
+const title = `${t(locale, 'ai.titleStart')} ${t(locale, 'ai.titleHighlight')}`;
+---
+
+<Base
+  locale={locale}
+  path="/ai/"
+  title={title.replace(/\.$/, '')}
+  description={t(locale, 'meta.aiDescription')}
+  section="ai"
+  jsonLd={[breadcrumbs(locale, [{ name: t(locale, 'nav.ai'), path: '/ai/' }])]}
+>
+  <section class="container-page flex flex-col gap-7 pb-14 pt-16 sm:pt-22">
+    <h1 class="display text-display">
+      {t(locale, 'ai.titleStart')} <span class="highlight px-2">{t(locale, 'ai.titleHighlight')}</span>
+    </h1>
+    <p class="max-w-[680px] text-[21px] leading-[1.55] text-ink-body">{text.aiIntro}</p>
+    <Fallback locale={locale} show={text.fallbackFields.has('ai_intro')} />
+    <InstallBox locale={locale} command={installAllCommand()} githubUrl={`https://github.com/${env.skillsRepo}`} />
+  </section>
+
+  <section class="container-page flex flex-col gap-6 pb-24">
+    <div class="flex flex-wrap items-center justify-between gap-4 border-t-2 border-ink pt-6">
+      <FilterTabs
+        client:idle
+        label={t(locale, 'ai.filterLabel')}
+        tabs={tabs}
+        target="skill-list"
+        countTarget="skill-count"
+        countOne={t(locale, 'ai.countOne')}
+        countOther={t(locale, 'ai.countOther')}
+      />
+      <p id="skill-count" class="text-sm text-ink-subtle" aria-live="polite">
+        {countLabel(locale, skills.length)}
+      </p>
+    </div>
+    <Search
+      client:idle
+      section="ai"
+      label={t(locale, 'search.label')}
+      placeholder={t(locale, 'search.aiPlaceholder')}
+      noResults={t(locale, 'search.noResults')}
+    />
+    <div id="skill-list" class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,440px),1fr))] gap-4">
+      {skills.map((skill) => (
+        <article
+          data-filter={skill.type}
+          class="flex min-w-0 flex-col gap-3 rounded-card border border-card-border bg-surface p-7"
+        >
+          <span class="text-xs font-semibold uppercase tracking-[0.08em] text-ink-subtle">
+            {t(locale, typeLabel[skill.type])}
+            {skill.category && ` · ${skill.category}`}
+          </span>
+          <h2 class="font-display text-[26px] font-bold tracking-[-0.02em]">
+            <a href={localePath(locale, `/ai/${skill.slug}/`)}>{skill.slug}</a>
+          </h2>
+          <p class="text-base leading-relaxed text-ink-muted">{skill.description}</p>
+          <code class="mt-1 truncate rounded-card bg-code px-3.5 py-3 font-mono text-xs text-code-ink">
+            {installCommand(skill)}
+          </code>
+          <div class="flex flex-wrap gap-5 text-[15px] font-semibold">
+            <a href={localePath(locale, `/ai/${skill.slug}/`)} class="py-2.5">
+              {t(locale, 'ai.details')}
+            </a>
+            <a href={skill.githubUrl} class="py-2.5 text-ink-muted">
+              {t(locale, 'ai.github')}
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>
