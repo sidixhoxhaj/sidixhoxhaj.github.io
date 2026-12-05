@@ -1,0 +1,29 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageInfo } from '../lib/content';
+
+interface Props {
+  image: ImageInfo | undefined;
+  class?: string;
+  sizes: string;
+  /** Above the fold: load eagerly. */
+  priority?: boolean;
+}
+
+const { image, class: className, sizes, priority = false } = Astro.props;
+---
+
+{image && (
+  <Picture
+    src={image.src}
+    width={image.width}
+    height={image.height}
+    alt={image.alt}
+    formats={['avif', 'webp']}
+    widths={[480, 800, 1200, 1600].filter((w) => w <= image.width)}
+    sizes={sizes}
+    loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : 'auto'}
+    class:list={['w-full rounded-card object-cover', className]}
+  />
+)}

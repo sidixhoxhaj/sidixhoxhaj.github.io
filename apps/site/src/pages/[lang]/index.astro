@@ -1,27 +1,144 @@
 ---
-import { LOCALES, type Locale } from '@sx/shared';
-import { t } from '@sx/shared/i18n';
+import Cover from '../../components/Cover.astro';
+import Fallback from '../../components/Fallback.astro';
 import Base from '../../layouts/Base.astro';
+import { getArticles, getImage, getProjects, getSettings, getSettingsText } from '../../lib/content';
+import { formatDate, LOCALES, localePath, minRead, t, type Locale } from '../../lib/i18n';
+import { renderInline } from '../../lib/inline';
+import { person } from '../../lib/seo';
+import { getSkills, installCommand } from '../../lib/skills';
 
-// Phase 1 shell: proves routing, tokens and UI strings per locale.
-// The Editorial pages replace this in phase 2.
 export function getStaticPaths() {
   return LOCALES.map((lang) => ({ params: { lang } }));
 }
 
 const locale = Astro.params.lang as Locale;
-const sections = ['home', 'ai', 'writing', 'work', 'about'] as const;
+const [settings, text, articles, projects, skills] = await Promise.all([
+  getSettings(),
+  getSettingsText(locale),
+  getArticles(locale),
+  getProjects(locale),
+  getSkills(),
+]);
+const photo = await getImage(settings.photoPath, locale);
+const intro = await renderInline(text.intro, locale);
+const now = await Promise.all(text.now.map((item) => renderInline(item, locale)));
+const featuredSkills = (skills.some((s) => s.featured) ? skills.filter((s) => s.featured) : skills).slice(0, 2);
+const typeLabel = { skill: 'ai.typeSkill', agent: 'ai.typeAgent', mcp: 'ai.typeMcp' } as const;
 ---
 
-<Base locale={locale} title="Sidi Xhoxhaj">
-  <div class="mx-auto max-w-content px-gutter py-24">
-    <p class="font-display text-lg font-bold tracking-tight">
-      Sidi Xhoxhaj<span class="text-accent-ink">.</span>
-    </p>
-    <nav aria-label={t(locale, 'nav.main')} class="mt-8 flex flex-wrap gap-4 text-ink-muted">
-      {sections.map((key) => (
-        <span>{t(locale, `nav.${key}`)}</span>
+<Base
+  locale={locale}
+  path="/"
+  description={t(locale, 'meta.homeDescription')}
+  section="home"
+  jsonLd={[person(settings.social, photo?.src)]}
+>
+  <section class="container-page flex flex-wrap items-end gap-14 pb-20 pt-16 sm:pt-24">
+    <div class="flex min-w-0 flex-[999_1_600px] flex-col gap-8">
+      <h1 class="display text-display">{t(locale, 'home.title')}</h1>
+      <p
+        class="max-w-[680px] text-[22px] leading-[1.55] text-ink-body [&_em]:highlight [&_em]:not-italic"
+        set:html={intro}
+      />
+      <Fallback locale={locale} show={text.fallbackFields.has('intro_md')} />
+    </div>
+    {photo && (
+      <div class="max-w-80 flex-[1_1_260px]">
+        <Cover image={photo} sizes="320px" priority class="aspect-[4/5]" />
+      </div>
+    )}
+  </section>
+
+  {now.length > 0 && (
+    <section aria-label={t(locale, 'home.now')} class="container-page">
+      <div class="flex flex-wrap gap-x-12 gap-y-4 border-b border-t-2 border-b-rule border-t-ink py-7">
+        <p class="eyebrow flex-[0_0_120px]">{t(locale, 'home.now')}</p>
+        <ul class="grid flex-[999_1_600px] grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-x-8 gap-y-4 text-base leading-[1.55] text-ink-body [&_strong]:text-ink">
+          {now.map((item) => (
+            <li set:html={item} />
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="container-page flex flex-wrap gap-x-16 gap-y-8 pb-12 pt-24">
+    <div class="flex flex-[1_1_260px] flex-col gap-3">
+      <h2 class="font-display text-[40px] font-bold tracking-[-0.03em]">{t(locale, 'nav.writing')}</h2>
+      <p class="text-base leading-relaxed text-ink-muted">{t(locale, 'home.writingIntro')}</p>
+      <a href={localePath(locale, '/writing/')} class="self-start py-3 font-semibold">
+        {t(locale, 'home.allArticles')}
+      </a>
+    </div>
+    <ul class="flex-[999_1_600px]">
+      {articles.slice(0, 3).map((post) => (
+        <li class="border-t border-rule">
+          <a
+            href={localePath(locale, `/writing/${post.slug}/`)}
+            lang={post.fallback ? post.lang : undefined}
+            class="flex flex-col gap-2 py-7"
+          >
+            <span class="text-[13px] text-ink-subtle">
+              {formatDate(locale, post.published_at)} · {minRead(locale, post.reading_minutes)}
+            </span>
+            <span class="font-display text-[28px] font-bold leading-[1.2] tracking-[-0.02em]">{post.title}</span>
+            <span class="text-base leading-relaxed text-ink-muted">{post.summary}</span>
+          </a>
+        </li>
       ))}
-    </nav>
-  </div>
+    </ul>
+  </section>
+
+  <section class="container-page flex flex-wrap gap-x-16 gap-y-8 py-12">
+    <div class="flex flex-[1_1_260px] flex-col gap-3">
+      <h2 class="font-display text-[40px] font-bold tracking-[-0.03em]">{t(locale, 'home.aiTitle')}</h2>
+      <p class="text-base leading-relaxed text-ink-muted">{t(locale, 'home.aiIntro')}</p>
+      <a href={localePath(locale, '/ai/')} class="self-start py-3 font-semibold">
+        {t(locale, 'home.browseLibrary')}
+      </a>
+    </div>
+    <div class="grid flex-[999_1_600px] grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-4">
+      {featuredSkills.map((skill) => (
+        <a
+          href={localePath(locale, `/ai/${skill.slug}/`)}
+          class="flex min-w-0 flex-col gap-2.5 rounded-card border border-card-border bg-surface p-6"
+        >
+          <span class="text-xs font-semibold uppercase tracking-[0.08em] text-ink-subtle">
+            {t(locale, typeLabel[skill.type])}
+            {skill.category && ` · ${skill.category}`}
+          </span>
+          <span class="font-display text-[22px] font-bold">{skill.slug}</span>
+          <span class="text-[15px] leading-relaxed text-ink-muted">{skill.description}</span>
+          <code class="mt-1.5 truncate rounded-card bg-code px-3 py-2.5 font-mono text-xs text-code-ink">
+            {installCommand(skill)}
+          </code>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="container-page flex flex-wrap gap-x-16 gap-y-8 pb-24 pt-12">
+    <div class="flex flex-[1_1_260px] flex-col gap-3">
+      <h2 class="font-display text-[40px] font-bold tracking-[-0.03em]">{t(locale, 'nav.work')}</h2>
+      <a href={localePath(locale, '/work/')} class="self-start py-3 font-semibold">
+        {t(locale, 'home.allWork')}
+      </a>
+    </div>
+    <ul class="flex-[999_1_600px]">
+      {projects.slice(0, 3).map((project) => (
+        <li class="border-t border-rule">
+          <a
+            href={localePath(locale, `/work/${project.slug}/`)}
+            lang={project.fallback ? project.lang : undefined}
+            class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 py-6"
+          >
+            <span class="font-display text-2xl font-bold">{project.name}</span>
+            <span class="flex-[999_1_300px] text-base text-ink-muted">{project.tagline}</span>
+            <span class="text-[13px] text-ink-subtle">{t(locale, `kinds.${project.kind}`)}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
 </Base>

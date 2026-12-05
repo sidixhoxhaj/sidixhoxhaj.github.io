@@ -1,0 +1,119 @@
+---
+import Cover from '../../components/Cover.astro';
+import Fallback from '../../components/Fallback.astro';
+import Base from '../../layouts/Base.astro';
+import { getExperience, getImage, getSettings, getSettingsText } from '../../lib/content';
+import { formatYear, LOCALES, t, type Locale } from '../../lib/i18n';
+import { renderMarkdown } from '../../lib/markdown';
+import { breadcrumbs, person } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const locale = Astro.params.lang as Locale;
+const [settings, text, experience] = await Promise.all([getSettings(), getSettingsText(locale), getExperience(locale)]);
+const photo = await getImage(settings.photoPath, locale);
+const bio = await renderMarkdown(text.bio, locale);
+const elsewhere = [
+  { label: 'LinkedIn', href: settings.social.linkedin },
+  { label: 'GitHub', href: settings.social.github },
+  { label: 'X', href: settings.social.x },
+].filter((link): link is { label: string; href: string } => Boolean(link.href));
+
+function years(start: string, end: string | null): string {
+  const from = formatYear(start, locale);
+  const to = formatYear(end, locale);
+  return from === to ? from : `${from} — ${to}`;
+}
+---
+
+<Base
+  locale={locale}
+  path="/about/"
+  title={t(locale, 'nav.about')}
+  description={t(locale, 'meta.aboutDescription')}
+  section="about"
+  jsonLd={[
+    person(settings.social, photo?.src),
+    breadcrumbs(locale, [{ name: t(locale, 'nav.about'), path: '/about/' }]),
+  ]}
+>
+  <section class="container-page flex flex-wrap items-start gap-14 pb-18 pt-16 sm:pt-22">
+    <div class="flex min-w-0 flex-[999_1_600px] flex-col gap-7">
+      <h1 class="display text-display">
+        {t(locale, 'nav.about')}
+        <span class="text-accent-ink">.</span>
+      </h1>
+      <div
+        lang={text.fallbackFields.has('about_bio_md') ? 'en' : undefined}
+        class="flex flex-col gap-7 text-[19px] leading-[1.7] text-ink-body [&_a]:underline [&_a]:underline-offset-[3px] [&>p:first-child]:text-2xl [&>p:first-child]:leading-normal [&>p:first-child]:text-ink"
+        set:html={bio}
+      />
+      <Fallback locale={locale} show={text.fallbackFields.has('about_bio_md')} />
+    </div>
+    {photo && (
+      <div class="max-w-90 flex-[1_1_280px]">
+        <Cover image={photo} sizes="360px" priority class="aspect-[4/5]" />
+      </div>
+    )}
+  </section>
+
+  {text.whatIDo.length > 0 && (
+    <section class="container-page pb-14">
+      <h2 class="eyebrow mb-2 border-t-2 border-ink pt-5">{t(locale, 'about.whatIDo')}</h2>
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-8">
+        {text.whatIDo.map((item) => (
+          <div class="flex flex-col gap-2.5 pt-5">
+            <h3 class="font-display text-[26px] font-bold tracking-[-0.02em]">{item.title}</h3>
+            <p class="text-base leading-[1.65] text-ink-body">{item.description}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="container-page pb-14 pt-6">
+    <h2 class="eyebrow border-t-2 border-ink pt-5">{t(locale, 'about.experience')}</h2>
+    <ul>
+      {experience.map((role) => (
+        <li
+          class="flex flex-wrap justify-between gap-x-6 gap-y-2 border-b border-rule py-5"
+          lang={role.fallback ? role.lang : undefined}
+        >
+          <span class="text-lg">
+            <strong class="font-display font-bold">{role.company}</strong>{' '}
+            <span class="text-ink-muted">· {role.role}</span>
+          </span>
+          <span class="text-sm text-ink-subtle">{years(role.start_date, role.end_date)}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="container-page flex flex-wrap gap-x-16 gap-y-8 pb-24 pt-6">
+    {settings.stack.length > 0 && (
+      <div class="flex flex-[1_1_420px] flex-col gap-4 border-t-2 border-ink pt-5">
+        <h2 class="eyebrow">{t(locale, 'about.stack')}</h2>
+        <ul class="flex flex-wrap gap-2">
+          {settings.stack.map((tool) => (
+            <li class="rounded-pill border border-card-border bg-surface px-3.5 py-2 text-sm font-medium">{tool}</li>
+          ))}
+        </ul>
+      </div>
+    )}
+    <div class="flex flex-[1_1_420px] flex-col gap-4 border-t-2 border-ink pt-5">
+      <h2 class="eyebrow">{t(locale, 'about.elsewhere')}</h2>
+      <ul class="flex flex-col">
+        {elsewhere.map((link) => (
+          <li class="border-b border-rule">
+            <a href={link.href} rel="me" class="flex justify-between py-4 text-lg font-medium">
+              <span>{link.label}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
