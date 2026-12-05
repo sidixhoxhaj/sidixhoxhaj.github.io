@@ -7,12 +7,12 @@ update public.site_settings set social_links = '{
   "linkedin": "https://www.linkedin.com/in/sidixhoxhaj/",
   "github": "https://github.com/sidixhoxhaj",
   "x": "https://x.com/sidi_io"
-}';
+}', stack = array['Vue.js', 'React', 'Next.js', 'TypeScript', 'Tailwind', 'SCSS', 'Supabase', 'Playwright', 'Figma', 'SwiftUI'];
 
 insert into public.site_settings_translations (locale, intro_md, now_items, about_bio_md) values
 (
   'en',
-  'I''m a frontend engineer in Haarlem. I run growth experiments at Nmbrs, build iOS apps on the side, and lately spend most evenings on AI skills and agents. This is where I share them, and what I learn.',
+  'I''m a frontend engineer in Haarlem. I run growth experiments at Nmbrs, build iOS apps on the side, and lately spend most evenings on *AI skills and agents*. This is where I share them, and what I learn.',
   array[
     'Building **Jolvo**, the fitness tracker that doesn''t track you.',
     'Growing an open repo of AI skills & agents.',
@@ -30,6 +30,18 @@ insert into public.site_settings_translations (locale, intro_md, now_items, abou
   ],
   'Seed-bio voor lokale ontwikkeling.'
 );
+
+update public.site_settings_translations set
+  ai_intro = 'An open library of the skills and agents I build and use in my own work: design, frontend and iOS. Install the whole set, or just the one you need.',
+  writing_intro = 'Notes on frontend, growth experiments, iOS and building with AI. Mostly things I learned the hard way.',
+  work_intro = 'Products and side projects I design and build end to end.',
+  what_i_do = '[
+    {"title": "Frontend & design systems", "description": "Vue, React and TypeScript interfaces, and component libraries that teams actually adopt."},
+    {"title": "Growth & experiments", "description": "A/B tests, analytics and conversion work on products with hundreds of thousands to millions of users."},
+    {"title": "AI & iOS", "description": "Skills and agents that speed up design and frontend work, and native SwiftUI apps of my own."}
+  ]',
+  about_bio_md = E'I''m Sidi Xhoxhaj, a senior frontend engineer from Albania, living in Haarlem in the Netherlands.\n\nI''ve been building for the web since 2016: from WordPress sites for clients in Albania and Switzerland, to design systems and experimentation programs for platforms used by millions. Today I''m a growth engineer at Nmbrs, where I run A/B tests, build design system components and create AI tools for the team.\n\nOutside work I build my own products, like [Jolvo](/en/work/jolvo/), and an open library of [AI skills and agents](/en/ai/). I write about what I learn on the way.'
+where locale = 'en';
 
 -- Experience (from the previous site) ---------------------------------------
 

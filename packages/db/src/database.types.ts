@@ -344,23 +344,29 @@ export type Database = {
         Row: {
           allow_ai_crawlers: boolean;
           id: boolean;
+          photo_path: string | null;
           search_verification: NonNullable<Json>;
           social_links: NonNullable<Json>;
+          stack: string[];
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
           allow_ai_crawlers?: boolean;
           id?: boolean;
+          photo_path?: string | null;
           search_verification?: NonNullable<Json>;
           social_links?: NonNullable<Json>;
+          stack?: string[];
           updated_at?: string;
         };
         Update: {
           allow_ai_crawlers?: boolean;
           id?: boolean;
+          photo_path?: string | null;
           search_verification?: NonNullable<Json>;
           social_links?: NonNullable<Json>;
+          stack?: string[];
           updated_at?: string;
         };
         Relationships: [];
@@ -368,25 +374,37 @@ export type Database = {
       site_settings_translations: {
         Row: {
           about_bio_md: string;
+          ai_intro: string;
           intro_md: string;
           locale: Database['public']['Enums']['locale'];
           now_items: string[];
           updated_at: string;
+          what_i_do: NonNullable<Json>;
+          work_intro: string;
+          writing_intro: string;
         };
         ComputedFields: never;
         Insert: {
           about_bio_md?: string;
+          ai_intro?: string;
           intro_md?: string;
           locale: Database['public']['Enums']['locale'];
           now_items?: string[];
           updated_at?: string;
+          what_i_do?: NonNullable<Json>;
+          work_intro?: string;
+          writing_intro?: string;
         };
         Update: {
           about_bio_md?: string;
+          ai_intro?: string;
           intro_md?: string;
           locale?: Database['public']['Enums']['locale'];
           now_items?: string[];
           updated_at?: string;
+          what_i_do?: NonNullable<Json>;
+          work_intro?: string;
+          writing_intro?: string;
         };
         Relationships: [];
       };
