@@ -1,0 +1,19 @@
+---
+// "/" sends visitors to the default language straight away.
+const target = '/en/';
+const canonical = new URL(target, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sidi Xhoxhaj</title>
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={canonical} />
+  </head>
+  <body>
+    <a href={target}>Sidi Xhoxhaj</a>
+  </body>
+</html>
