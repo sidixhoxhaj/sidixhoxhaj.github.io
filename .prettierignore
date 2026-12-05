@@ -1,0 +1,8 @@
+old/
+node_modules/
+dist/
+.astro/
+.turbo/
+pnpm-lock.yaml
+supabase/.temp/
+supabase/config.jsonc
