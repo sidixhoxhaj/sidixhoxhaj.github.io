@@ -5,7 +5,16 @@
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**"],
-      "env": ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SKILLS_REPO", "VITE_SUPABASE_URL", "VITE_SUPABASE_ANON_KEY"]
+      "env": [
+        "SUPABASE_URL",
+        "SUPABASE_ANON_KEY",
+        "SKILLS_REPO",
+        "SKILLS_FIXTURES",
+        "GITHUB_TOKEN",
+        "CF_ANALYTICS_TOKEN",
+        "VITE_SUPABASE_URL",
+        "VITE_SUPABASE_ANON_KEY"
+      ]
     },
     "dev": {
       "cache": false,
