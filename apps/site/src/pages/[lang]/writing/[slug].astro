@@ -1,0 +1,163 @@
+---
+import { Image } from 'astro:assets';
+import Cover from '../../../components/Cover.astro';
+import Fallback from '../../../components/Fallback.astro';
+import CopyButton from '../../../components/islands/CopyButton';
+import Base from '../../../layouts/Base.astro';
+import { getArticles, getImage, getSettings } from '../../../lib/content';
+import { absoluteUrl, formatDate, LOCALES, localePath, minRead, t, topicLabel, type Locale } from '../../../lib/i18n';
+import { renderMarkdown } from '../../../lib/markdown';
+import { article as articleLd, breadcrumbs } from '../../../lib/seo';
+
+export async function getStaticPaths() {
+  const perLocale = await Promise.all(LOCALES.map(async (lang) => ({ lang, articles: await getArticles(lang) })));
+  return perLocale.flatMap(({ lang, articles }) => articles.map((post) => ({ params: { lang, slug: post.slug } })));
+}
+
+const locale = Astro.params.lang as Locale;
+const [articles, settings] = await Promise.all([getArticles(locale), getSettings()]);
+const post = articles.find((item) => item.slug === Astro.params.slug);
+if (!post) throw new Error(`Unknown article: ${Astro.params.slug ?? ''}`);
+const [cover, photo, html] = await Promise.all([
+  getImage(post.cover_path, locale),
+  getImage(settings.photoPath, locale),
+  renderMarkdown(post.body_md, post.lang),
+]);
+const path = `/writing/${post.slug}/`;
+const url = absoluteUrl(localePath(locale, path));
+const ogImage = absoluteUrl(`/og/${locale}/writing/${post.slug}.png`);
+const sameTopic = articles.filter((item) => item.slug !== post.slug && item.topic === post.topic);
+const more = [...sameTopic, ...articles.filter((item) => item.slug !== post.slug && item.topic !== post.topic)].slice(
+  0,
+  3,
+);
+const moreCovers = await Promise.all(more.map((item) => getImage(item.cover_path, locale)));
+const share = {
+  linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
+  x: `https://x.com/intent/post?url=${encodeURIComponent(url)}&text=${encodeURIComponent(post.title)}`,
+};
+---
+
+<Base
+  locale={locale}
+  path={path}
+  title={post.title}
+  description={post.meta_description}
+  section="writing"
+  ogType="article"
+  ogImage={ogImage}
+  markdownPath={localePath(locale, `/writing/${post.slug}.md`)}
+  jsonLd={[
+    articleLd({
+      locale,
+      lang: post.lang,
+      path,
+      title: post.title,
+      description: post.meta_description,
+      publishedAt: post.published_at,
+      updatedAt: post.updated_at,
+      image: cover?.src ?? ogImage,
+      wordCount: post.word_count,
+    }),
+    breadcrumbs(locale, [
+      { name: t(locale, 'nav.writing'), path: '/writing/' },
+      { name: post.title, path },
+    ]),
+  ]}
+>
+  <div data-pagefind-body data-pagefind-filter="section:writing">
+    <section class="mx-auto flex max-w-[800px] flex-col gap-6 px-5 pb-10 pt-14 sm:px-10">
+      <a
+        href={localePath(locale, '/writing/')}
+        class="self-start py-2.5 text-[15px] font-medium text-ink-muted"
+        data-pagefind-ignore
+      >
+        {t(locale, 'writing.backToAll')}
+      </a>
+      <span class="self-start bg-accent px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-on-accent">
+        {topicLabel(locale, post.topic)}
+      </span>
+      <h1
+        lang={post.fallback ? post.lang : undefined}
+        class="font-display text-[clamp(40px,5.5vw,68px)] font-bold leading-[1.02] tracking-[-0.04em]"
+      >
+        {post.title}
+      </h1>
+      <p lang={post.fallback ? post.lang : undefined} class="text-[21px] leading-[1.55] text-ink-body">
+        {post.summary}
+      </p>
+      <Fallback locale={locale} show={post.fallback} />
+      <div class="flex items-center gap-3.5 pt-2" data-pagefind-ignore>
+        {photo && (
+          <Image
+            src={photo.src}
+            inferSize={false}
+            width={88}
+            height={Math.round((88 * photo.height) / photo.width)}
+            alt=""
+            class="size-11 rounded-full object-cover"
+          />
+        )}
+        <span class="flex flex-col gap-0.5">
+          <span class="text-[15px] font-semibold">Sidi Xhoxhaj</span>
+          <span class="text-sm text-ink-subtle">
+            <time datetime={post.published_at}>{formatDate(locale, post.published_at)}</time> ·{' '}
+            {minRead(locale, post.reading_minutes)}
+          </span>
+        </span>
+      </div>
+    </section>
+
+    {cover && (
+      <section class="mx-auto max-w-[1120px] px-5 pb-12 pt-4 sm:px-10">
+        <Cover image={cover} sizes="(min-width: 70rem) 1040px, 100vw" priority class="aspect-[21/9]" />
+      </section>
+    )}
+
+    <article class="mx-auto max-w-[720px] px-5 pb-16 sm:px-10">
+      <div class="prose" lang={post.fallback ? post.lang : undefined} set:html={html} />
+      <div
+        class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-6 text-[15px]"
+        data-pagefind-ignore
+      >
+        <span class="text-ink-subtle">{t(locale, 'writing.share')}</span>
+        <div class="flex gap-5 font-semibold">
+          <a href={share.linkedin} class="py-2.5" rel="noopener" target="_blank">
+            LinkedIn
+          </a>
+          <a href={share.x} class="py-2.5" rel="noopener" target="_blank">
+            X
+          </a>
+          <CopyButton
+            client:visible
+            text={url}
+            label={t(locale, 'writing.copyLink')}
+            copiedLabel={t(locale, 'writing.linkCopied')}
+            variant="link"
+          />
+        </div>
+      </div>
+    </article>
+  </div>
+
+  {more.length > 0 && (
+    <section class="container-page flex flex-col gap-2 pb-24 pt-10">
+      <h2 class="eyebrow border-t-2 border-ink pt-5">{t(locale, 'writing.keepReading')}</h2>
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] gap-8">
+        {more.map((item, i) => (
+          <a
+            href={localePath(locale, `/writing/${item.slug}/`)}
+            lang={item.fallback ? item.lang : undefined}
+            class="flex flex-col gap-2.5 pt-4"
+          >
+            <Cover image={moreCovers[i]} sizes="(min-width: 75rem) 360px, 100vw" class="aspect-[16/10]" />
+            <span class="text-[13px] text-ink-subtle">
+              {topicLabel(locale, item.topic)} · {minRead(locale, item.reading_minutes)}
+            </span>
+            <span class="font-display text-[22px] font-bold leading-[1.2] tracking-[-0.02em]">{item.title}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</Base>
