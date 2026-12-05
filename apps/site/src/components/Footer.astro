@@ -1,0 +1,45 @@
+---
+import { t, type Locale } from '../lib/i18n';
+import type { SocialLinks } from '@sx/shared';
+
+interface Props {
+  locale: Locale;
+  social: SocialLinks;
+}
+
+const { locale, social } = Astro.props;
+const links = [
+  { label: 'LinkedIn', href: social.linkedin },
+  { label: 'GitHub', href: social.github },
+  { label: 'X', href: social.x },
+].filter((link): link is { label: string; href: string } => Boolean(link.href));
+---
+
+<footer class="footer bg-footer text-footer-ink">
+  <div class="container-page flex flex-wrap items-end justify-between gap-6 py-14">
+    <div class="flex flex-col gap-2">
+      {social.linkedin ? (
+        <a href={social.linkedin} rel="me" class="font-display text-[32px] font-bold tracking-[-0.03em]">
+          {t(locale, 'footer.cta')}
+          <span class="text-accent">.</span>
+        </a>
+      ) : (
+        <span class="font-display text-[32px] font-bold tracking-[-0.03em]">Sidi Xhoxhaj</span>
+      )}
+      <span class="text-sm text-footer-muted">
+        {t(locale, 'footer.copyright', { year: String(new Date().getUTCFullYear()) })}
+      </span>
+      <span class="max-w-md text-[13px] text-footer-muted">{t(locale, 'footer.privacy')}</span>
+    </div>
+    <nav aria-label={t(locale, 'footer.social')} class="flex gap-5 text-[15px]">
+      {links.map((link) => (
+        <a href={link.href} rel="me" class="py-3">
+          {link.label}
+        </a>
+      ))}
+      <a href="/rss.xml" class="py-3">
+        RSS
+      </a>
+    </nav>
+  </div>
+</footer>

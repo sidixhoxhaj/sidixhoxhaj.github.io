@@ -1,0 +1,52 @@
+---
+import { alternates, localePath, LOCALE_NAMES, t, type Locale } from '../lib/i18n';
+import LanguageMenu from './islands/LanguageMenu';
+import ThemeToggle from './islands/ThemeToggle';
+
+interface Props {
+  locale: Locale;
+  /** Path without locale prefix, for the language menu. */
+  path: string;
+  section: 'home' | 'ai' | 'writing' | 'work' | 'about' | undefined;
+}
+
+const { locale, path, section } = Astro.props;
+const links = [
+  { key: 'home', href: localePath(locale, '/') },
+  { key: 'ai', href: localePath(locale, '/ai/') },
+  { key: 'writing', href: localePath(locale, '/writing/') },
+  { key: 'work', href: localePath(locale, '/work/') },
+  { key: 'about', href: localePath(locale, '/about/') },
+] as const;
+const languages = alternates(path).map((alt) => ({
+  code: alt.locale,
+  name: LOCALE_NAMES[alt.locale],
+  href: alt.href,
+  current: alt.locale === locale,
+}));
+---
+
+<header class="container-page flex flex-wrap items-center justify-between gap-4 py-6">
+  <div class="flex items-center gap-3">
+    <a href={localePath(locale, '/')} class="font-display text-lg font-bold tracking-[-0.02em]">
+      Sidi Xhoxhaj<span class="text-accent-ink">.</span>
+    </a>
+    <ThemeToggle client:idle toDarkLabel={t(locale, 'theme.toDark')} toLightLabel={t(locale, 'theme.toLight')} />
+  </div>
+  <nav aria-label={t(locale, 'nav.main')} class="flex flex-wrap items-center gap-1 text-[15px] font-medium">
+    {links.map((link) => (
+      <a
+        href={link.href}
+        aria-current={section === link.key ? 'page' : undefined}
+        class="px-3.5 py-3 text-ink-muted hover:text-ink aria-[current]:text-ink aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-[6px]"
+      >
+        {t(locale, `nav.${link.key}`)}
+      </a>
+    ))}
+    <LanguageMenu
+      client:idle
+      label={t(locale, 'language.menuLabel', { language: LOCALE_NAMES[locale] })}
+      options={languages}
+    />
+  </nav>
+</header>
