@@ -1,0 +1,32 @@
+---
+import { getRedirects } from '../../lib/content';
+import { absoluteUrl, LOCALES, localePath, type Locale } from '../../lib/i18n';
+
+/** Old slugs keep working: one small page per locale that forwards to the new address. */
+export async function getStaticPaths() {
+  const redirects = await getRedirects();
+  return LOCALES.flatMap((lang) =>
+    redirects.map((row) => ({
+      params: { lang, redirect: row.from_path.replace(/^\/|\/$/g, '') },
+      props: { to: row.to_path },
+    })),
+  );
+}
+
+const locale = Astro.params.lang as Locale;
+const target = localePath(locale, Astro.props.to as string);
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <title>Redirecting…</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={absoluteUrl(target)} />
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+  </head>
+  <body>
+    <a href={target}>{absoluteUrl(target)}</a>
+  </body>
+</html>
