@@ -1,0 +1,31 @@
+/*
+ * Tailwind v4 theme shared by the site and the admin.
+ * Import after tailwindcss: @import "@sx/tokens/theme.css";
+ * Values mirror src/index.ts; src/theme.test.ts keeps them in step.
+ */
+@theme {
+  --color-bg: #f6f6f3;
+  --color-surface: #ffffff;
+  --color-ink: #111111;
+  --color-ink-body: #333333;
+  --color-ink-muted: #555555;
+  --color-ink-subtle: #666666;
+  --color-rule: #d6d6d0;
+  --color-card-border: #e4e4de;
+  --color-footer: #111111;
+  --color-footer-ink: #f6f6f3;
+  --color-footer-muted: #a1a1a1;
+  --color-accent: #c8f169;
+  --color-accent-ink: #5e8a00;
+
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: Inter, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --radius-card: 4px;
+  --radius-button: 6px;
+  --radius-pill: 999px;
+
+  --container-content: 1200px;
+  --spacing-gutter: 40px;
+}

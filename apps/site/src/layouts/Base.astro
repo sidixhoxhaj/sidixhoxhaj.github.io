@@ -1,0 +1,29 @@
+---
+import { t } from '@sx/shared/i18n';
+import type { Locale } from '@sx/shared';
+import '../styles/global.css';
+
+interface Props {
+  locale: Locale;
+  title: string;
+}
+
+const { locale, title } = Astro.props;
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <a href="#main" class="sr-only focus:not-sr-only">
+      {t(locale, 'a11y.skipToContent')}
+    </a>
+    <main id="main">
+      <slot />
+    </main>
+  </body>
+</html>

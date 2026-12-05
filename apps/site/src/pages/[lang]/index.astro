@@ -1,0 +1,27 @@
+---
+import { LOCALES, type Locale } from '@sx/shared';
+import { t } from '@sx/shared/i18n';
+import Base from '../../layouts/Base.astro';
+
+// Phase 1 shell: proves routing, tokens and UI strings per locale.
+// The Editorial pages replace this in phase 2.
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const locale = Astro.params.lang as Locale;
+const sections = ['home', 'ai', 'writing', 'work', 'about'] as const;
+---
+
+<Base locale={locale} title="Sidi Xhoxhaj">
+  <div class="mx-auto max-w-content px-gutter py-24">
+    <p class="font-display text-lg font-bold tracking-tight">
+      Sidi Xhoxhaj<span class="text-accent-ink">.</span>
+    </p>
+    <nav aria-label={t(locale, 'nav.main')} class="mt-8 flex flex-wrap gap-4 text-ink-muted">
+      {sections.map((key) => (
+        <span>{t(locale, `nav.${key}`)}</span>
+      ))}
+    </nav>
+  </div>
+</Base>

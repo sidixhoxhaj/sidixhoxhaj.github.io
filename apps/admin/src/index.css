@@ -1,0 +1,8 @@
+@import 'tailwindcss';
+@import '@sx/tokens/theme.css';
+
+@layer base {
+  body {
+    @apply bg-bg font-body text-ink antialiased;
+  }
+}

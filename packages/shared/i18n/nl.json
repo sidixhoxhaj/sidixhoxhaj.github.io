@@ -1,0 +1,20 @@
+{
+  "nav": {
+    "main": "Hoofdmenu",
+    "home": "Home",
+    "ai": "AI",
+    "writing": "Schrijven",
+    "work": "Werk",
+    "about": "Over mij"
+  },
+  "a11y": {
+    "skipToContent": "Naar de inhoud"
+  },
+  "language": {
+    "menuLabel": "Taal: {language}"
+  },
+  "theme": {
+    "toDark": "Overschakelen naar donker thema",
+    "toLight": "Overschakelen naar licht thema"
+  }
+}

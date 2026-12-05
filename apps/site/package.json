@@ -1,0 +1,23 @@
+{
+  "name": "@sx/site",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "typescript": "6.0.3"
+  },
+  "dependencies": {
+    "@sx/shared": "workspace:*",
+    "@sx/tokens": "workspace:*",
+    "astro": "^7.4.14"
+  }
+}

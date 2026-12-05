@@ -1,0 +1,20 @@
+{
+  "nav": {
+    "main": "Main",
+    "home": "Home",
+    "ai": "AI",
+    "writing": "Writing",
+    "work": "Work",
+    "about": "About"
+  },
+  "a11y": {
+    "skipToContent": "Skip to content"
+  },
+  "language": {
+    "menuLabel": "Language: {language}"
+  },
+  "theme": {
+    "toDark": "Switch to dark theme",
+    "toLight": "Switch to light theme"
+  }
+}
