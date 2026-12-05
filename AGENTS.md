@@ -25,6 +25,8 @@ pnpm db:types        # regenerate packages/db/src/database.types.ts after a migr
 pnpm dev             # site on :4321, admin on :5173
 pnpm lint | typecheck | test | build
 pnpm test:db         # access-rule (RLS) tests against the local stack
+pnpm --filter @sx/site build      # needs apps/site/.env (SKILLS_FIXTURES=1 while ai-lab is private)
+pnpm --filter @sx/site test:e2e   # Playwright smoke tests over apps/site/dist
 pnpm format
 ```
 
@@ -42,6 +44,13 @@ pnpm format
 - Add a Vitest test for shared logic and a Playwright smoke test for every new route or admin flow.
 - Commits and pull requests carry no co-author or AI attribution lines.
 - Keep this file and the README in step with what you build.
+
+## Site notes
+
+- Content is read once per build in `apps/site/src/lib/content.ts` and validated with the shared schemas; any read error fails the build.
+- Skills come from the ai-lab repo (`src/lib/skills.ts`): `skills/`, `agents/` (SKILL.md) and `mcp/` (README.md).
+- Inline scripts go in `apps/site/src/scripts/*.js` and are added with `<script is:inline set:html={…} />`; the config hashes them into the CSP. Do not add inline `style` attributes.
+- New routes need an entry in `apps/site/tests/smoke.spec.ts`.
 
 ## Data notes
 
