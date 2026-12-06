@@ -38,7 +38,7 @@ insert into public.site_settings_translations
   'Lessen uit het bouwen voor **web**, **mobiel** en **AI**, van frontend-vakmanschap tot groei-experimenten. Opgeschreven zodat jij ze niet op de harde manier hoeft te leren.',
   'Dingen die ik zelf heb ontworpen en uitgebracht, van eerste schets tot release: **mobiele apps**, **webproducten** en **open-source tools**.',
   '**Tien jaar** bouwen voor het web, van websites voor klanten tot **design systems** en **groei-experimenten** voor producten die miljoenen mensen gebruiken.',
-  'Seed-bio voor lokale ontwikkeling.'
+  ''
 ),
 (
   'de',
@@ -125,11 +125,11 @@ insert into public.experience_translations (experience_id, locale, role, descrip
 
 insert into public.media (id, path, width, height, alt) values
 ('f0700000-0000-4000-8000-000000000001', '2026/12/f0700000-0000-4000-8000-000000000001.png', 1000, 1000,
-  '{"en": "Sidi Xhoxhaj, smiling, in a striped shirt on a street in Rome", "nl": "Sidi Xhoxhaj, lachend, in een gestreept overhemd op straat in Rome", "de": "Sidi Xhoxhaj lächelnd im gestreiften Hemd auf einer Straße in Rom", "it": "Sidi Xhoxhaj sorridente, con una camicia a righe, in una strada di Roma"}');
+  '{"en": "Sidi Xhoxhaj - GitHub Pages Profile Image", "nl": "Sidi Xhoxhaj - GitHub Pages Profile Image", "de": "Sidi Xhoxhaj - GitHub Pages Profile Image", "it": "Sidi Xhoxhaj - GitHub Pages Profile Image"}');
 
 update public.site_settings set photo_path = '2026/12/f0700000-0000-4000-8000-000000000001.png';
 
 -- Skill overrides ------------------------------------------------------------------
 
 insert into public.skill_overrides (slug, featured, sort_order, category) values
-('ios-hig-design', true, 1, 'Design');
+('decision-atlas', true, 1, 'Software Development');
