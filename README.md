@@ -4,7 +4,7 @@ Personal website of Sidi Xhoxhaj and the admin panel that manages it.
 
 - **Site:** Astro, static HTML on GitHub Pages, in English, Dutch, German and Italian.
 - **Admin:** Vite + React, hosted on Vercel, behind Supabase Auth with two-factor login.
-- **Content:** Supabase (Postgres, Auth, Storage). Publishing in the admin rebuilds the site through GitHub Actions.
+- **Content:** Supabase (Postgres, Auth, Storage). Publishing in the admin deploys the site through GitHub Actions (see Publishing).
 
 ## Structure
 
@@ -18,6 +18,7 @@ packages/
   tokens/      Design tokens and Tailwind theme
 supabase/
   migrations/  SQL migrations with row level security
+  functions/   Edge Functions (Deno): publish, deploy-status
   seed.sql     Real settings, experience and photo (no articles)
 ```
 
@@ -85,11 +86,60 @@ Everything is static HTML built from Supabase and the [ai-lab](https://github.co
 - A Content Security Policy is set in a meta tag. Our own inline scripts live in `apps/site/src/scripts` and are hashed into it by `astro.config.mjs`.
 - The first-visit loader shows once per browser (`localStorage`), never on later page loads, and never with reduced motion.
 
-Skills are read from the ai-lab repo on GitHub. While it is private, local builds use your `gh` login (or set `GITHUB_TOKEN` to a read-only token); `SKILLS_REF` picks a branch other than the default.
+Skills are read from the public ai-lab repo on GitHub, with no token needed. Set `GITHUB_TOKEN` (or have `gh` logged in) to raise the API rate limit; `SKILLS_REF` picks a branch other than the default.
 
 `pnpm db:reset` loads only site settings, experience and the photo, so your local site shows real content. The automated tests use example content instead: `pnpm db:reset:test` adds the example article and project from `supabase/seed-test.sql`, and `SKILLS_FIXTURES=1` builds with the test skill in `apps/site/tests/fixtures/ai-lab`. To run the smoke tests locally: `pnpm db:reset:test`, then `SKILLS_FIXTURES=1 pnpm --filter @sx/site build` and `pnpm --filter @sx/site test:e2e`.
 
-Deploys run through the **Deploy site** workflow (manual for now). It needs the repository secrets `SUPABASE_URL`, `SUPABASE_ANON_KEY` and, while ai-lab is private, `SKILLS_REPO_TOKEN`, plus the optional variable `CF_ANALYTICS_TOKEN`.
+See "Publishing" below for how the site gets deployed.
+
+## Publishing
+
+Editing is separate from going live:
+
+1. **Publish** in an article or project editor only marks it as published in the database (`publish_article` / `publish_project`). Nothing is built.
+2. **Publish changes** on the admin Overview builds and deploys the site with everything that was published since the last successful deploy. The Overview lists what waits (`waitingToDeploy` in `packages/shared/src/deploys.ts`: articles and projects by `last_published_at`; site texts, experience, AI Lab overrides and media by their newest change). **Rebuild site** deploys without changes. Changes to the ai-lab repo reach the site only through **Publish to site** on the AI Lab page. Both use the same deploy.
+3. The admin calls the `publish` Edge Function, which checks `is_admin()`, refuses a second deploy while one is queued or running, records a row in `deploys` and starts the **Deploy site** workflow through the GitHub REST API (`workflow_dispatch` with `deploy_id` and `reason`). The `deploy-status` function (polled every 5 seconds while a deploy is open) reads the run from GitHub and moves the row from queued to running to success or failed. A deploy that never gets a run is marked failed after 15 minutes. The history links each run on GitHub Actions; a failed deploy links to its log.
+
+The **Deploy site** workflow also runs on pushes to `main` that touch `apps/site`, `packages`, the lockfile or the workflow, and every Monday 05:00 UTC (which also keeps the free Supabase project from being paused). It fails, and deploys nothing, when Supabase or ai-lab cannot be read.
+
+### Set up
+
+Supabase Edge Function secrets (`pnpm exec supabase secrets set --project-ref <ref> GH_DEPLOY_TOKEN=… ADMIN_ORIGINS=…`, or the dashboard; names in `supabase/functions/.env.example`):
+
+- `GH_DEPLOY_TOKEN`: a fine-grained personal access token for the site repo with only **Actions: Read and write**.
+- `SITE_REPO`: defaults to `sidixhoxhaj/sidixhoxhaj.github.io`.
+- `ADMIN_ORIGINS`: comma-separated origins allowed to call the functions, e.g. `https://sidixhoxhaj-admin.vercel.app`. Without it only `http://localhost:5173`, `:5174` and `:5175` are allowed.
+
+Deploy the functions with `pnpm exec supabase functions deploy publish deploy-status --project-ref <ref>` (JWT verification stays on). Locally: `cp supabase/functions/.env.example supabase/functions/.env`, fill it in, then `pnpm exec supabase functions serve --env-file supabase/functions/.env`. Type-check them with `deno check --config supabase/functions/deno.json supabase/functions/*/index.ts` (CI does).
+
+GitHub repository secrets and variables for the **Deploy site** workflow: secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY`; optional variable `CF_ANALYTICS_TOKEN`. No token is needed for ai-lab.
+
+## Backups
+
+The **Backup** workflow runs every Sunday 03:00 UTC (and on demand). It dumps roles, schema and data (including the `auth` and `storage` tables) with `supabase db dump`, downloads every file in the `media` bucket, packs it all into a tarball, encrypts it with [age](https://age-encryption.org) 1.4 (installed from the official release, checksum pinned in the workflow) and uploads only the `.age` file as the `supabase-backup` artifact, kept 90 days. The plaintext is deleted in the job.
+
+Set up once:
+
+1. Create a key pair on your machine with age 1.3 or newer (`age-keygen -pq -o key.txt` for a post-quantum key; `BACKUP_AGE_PUBLIC_KEY` may be an `age1pq1…` recipient). Keep `key.txt` safe and offline (without it a backup cannot be opened); the public key (`age1…`) is printed.
+2. GitHub repository **variable** `BACKUP_AGE_PUBLIC_KEY`: the public key.
+3. GitHub repository **secrets**: `SUPABASE_DB_URL` (the connection string with the database password; use the session pooler address, because GitHub runners have no IPv6), `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (the service role key is only used by this workflow to read the media bucket).
+
+The workflow fails with a message naming whatever is missing.
+
+Restore:
+
+```bash
+# Download the artifact from the workflow run (Actions > Backup), unzip it, then:
+# Needs age 1.3 or newer (post-quantum keys are not supported by older versions).
+age --decrypt --identity key.txt supabase-backup-YYYY-MM-DD.tar.gz.age > backup.tar.gz
+mkdir backup && tar -xzf backup.tar.gz -C backup
+# Into a new, empty Supabase project (or a local stack):
+psql "$DB_URL" -f backup/roles.sql -f backup/schema.sql -f backup/data.sql
+# backup/media/ holds the files of the media bucket at {yyyy}/{mm}/{uuid}.{ext}: upload them to the
+# `media` bucket again (dashboard, or the Storage API) with the same paths.
+```
+
+Run `roles.sql` first and expect harmless "already exists" errors for roles Supabase creates itself.
 
 ## Scripts
 

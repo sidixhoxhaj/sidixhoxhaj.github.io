@@ -8,6 +8,7 @@ const badgeVariants = cva('inline-flex items-center gap-1.5 rounded-pill px-2.5 
       neutral: 'bg-ink/[0.06] text-ink-muted',
       success: 'bg-[#e8f3d6] text-[#3d5c00]',
       warning: 'bg-[#fdf0d5] text-[#7a4b00]',
+      danger: 'bg-[#fde8e6] text-[#b42318]',
     },
   },
   defaultVariants: { tone: 'neutral' },

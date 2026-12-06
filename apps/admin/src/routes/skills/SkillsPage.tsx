@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { matchesQuery, SKILL_TYPES, type SkillType } from '@sx/shared';
-import { ExternalLink, RefreshCw, Search } from 'lucide-react';
+import { ExternalLink, RefreshCw, Rocket, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
+import { DeployProgress } from '../../components/DeployProgress';
+import { useDeploy } from '../../components/useDeploy';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Input, Label } from '../../components/ui/input';
@@ -165,24 +167,54 @@ export function SkillsPage() {
   const shown = type ? entries.filter((e) => e.repo?.type === type) : entries;
 
   const loading = repo.isFetching;
+  const deploy = useDeploy();
+  const deploying = deploy.active !== undefined || deploy.start.isPending;
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="AI Lab"
         subtitle={`Skills, agents and MCP servers from github.com/${SKILLS_REPO}. Here you choose what is featured, the order and the category.`}
         actions={
-          <Button
-            variant="outline"
-            disabled={loading}
-            onClick={() => {
-              void queryClient.invalidateQueries({ queryKey: ['skills-repo'] });
-            }}
-          >
-            <RefreshCw aria-hidden="true" className={loading ? 'animate-spin' : undefined} />{' '}
-            {loading ? 'Syncing…' : 'Sync'}
-          </Button>
+          <>
+            <Button
+              disabled={deploying}
+              aria-describedby="skills-publish-note"
+              onClick={() => {
+                deploy.start.mutate('skills');
+              }}
+            >
+              <Rocket aria-hidden="true" /> Publish to site
+            </Button>
+            <Button
+              variant="outline"
+              disabled={loading}
+              onClick={() => {
+                void queryClient.invalidateQueries({ queryKey: ['skills-repo'] });
+              }}
+            >
+              <RefreshCw aria-hidden="true" className={loading ? 'animate-spin' : undefined} />{' '}
+              {loading ? 'Syncing…' : 'Sync'}
+            </Button>
+          </>
         }
       />
+      <div className="rounded-card border border-card-border bg-surface">
+        <p id="skills-publish-note" className="px-5 py-3 text-[13px] text-ink-muted">
+          {deploying
+            ? 'A deploy is running. Wait for it to finish.'
+            : 'Changes in the ai-lab repo and the settings below reach the site only when you publish them here.'}
+        </p>
+        {deploy.start.error && (
+          <p role="alert" className="border-t border-card-border px-5 py-3 text-sm text-[#b42318]">
+            Could not start the deploy: {errorMessage(deploy.start.error)}
+          </p>
+        )}
+        {deploy.shown && (
+          <div className="border-t border-card-border">
+            <DeployProgress deploy={deploy.shown} />
+          </div>
+        )}
+      </div>
       {repo.error && (
         <p role="alert" className="rounded-card border border-card-border bg-surface px-4 py-3 text-sm text-[#b42318]">
           Could not read the ai-lab repo: {errorMessage(repo.error)}

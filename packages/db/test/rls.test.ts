@@ -190,6 +190,13 @@ describe('signed-in user who is not an admin', () => {
     const { error } = await user.from('articles').insert(newArticle());
     expect(error).not.toBeNull();
   });
+
+  it('cannot start or read deploys', async () => {
+    const { error } = await user.from('deploys').insert({ reason: 'rebuild' });
+    expect(error).not.toBeNull();
+    const { data } = await user.from('deploys').select('id');
+    expect(data ?? []).toEqual([]);
+  });
 });
 
 describe('admin', () => {
@@ -221,6 +228,18 @@ describe('admin', () => {
         .delete()
         .eq('id', data?.id ?? '');
       expect(deleteError).toBeNull();
+    });
+
+    it('records a deploy with a reason, and refuses an unknown reason', async () => {
+      const { data, error } = await admin.from('deploys').insert({ reason: 'skills' }).select('id, reason').single();
+      expect(error).toBeNull();
+      expect(data?.reason).toBe('skills');
+      const bad = await admin.from('deploys').insert({ reason: 'nonsense' });
+      expect(bad.error).not.toBeNull();
+      await service
+        .from('deploys')
+        .delete()
+        .eq('id', data?.id ?? '');
     });
 
     it('cannot add admins', async () => {

@@ -1,17 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, ArrowUpRight, Plus } from 'lucide-react';
+import type { WaitingCandidate } from '@sx/shared';
+import { ArrowRight, ArrowUpRight, Plus, RefreshCw, Rocket } from 'lucide-react';
 import { Link } from 'react-router';
+import { DeployProgress } from '../../components/DeployProgress';
+import { useDeploy, type DeployState } from '../../components/useDeploy';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { PageHeader } from '../../components/ui/PageHeader';
-import {
-  ACTIONS_URL,
-  deployRunUrl,
-  loadOverview,
-  type DeployRow,
-  type OverviewData,
-  type PendingItem,
-} from '../../lib/overview';
+import { ACTIONS_URL, deployRunUrl, loadWaiting, type DeployRow } from '../../lib/deploys';
+import { loadOverview, type OverviewData, type PendingItem } from '../../lib/overview';
 import { errorMessage, formatUpdated } from '../../lib/utils';
 
 const panel = 'rounded-card border border-card-border bg-surface';
@@ -41,12 +38,135 @@ function lastDeployStat(deploy: DeployRow | undefined): { value: string; note: s
   return { value: labels[deploy.status], note: formatUpdated(deploy.finished_at ?? deploy.created_at) };
 }
 
-const DEPLOY_TONE: Record<DeployRow['status'], 'neutral' | 'success' | 'warning'> = {
+const DEPLOY_TONE: Record<DeployRow['status'], 'neutral' | 'success' | 'warning' | 'danger'> = {
   queued: 'neutral',
   running: 'warning',
   success: 'success',
-  failed: 'warning',
+  failed: 'danger',
 };
+
+const REASON_LABELS: Record<string, string> = { content: 'Content', skills: 'AI Lab', rebuild: 'Rebuild' };
+const WAITING_KINDS: Record<WaitingCandidate['kind'], string> = {
+  article: 'Article',
+  project: 'Project',
+  settings: 'Settings',
+  experience: 'Experience',
+  media: 'Media',
+  skills: 'AI Lab',
+};
+
+function waitingHref(item: WaitingCandidate): string | undefined {
+  if (item.kind === 'article') return `/articles/${item.id}`;
+  if (item.kind === 'project') return `/projects/${item.id}`;
+  // The other entries stand for a whole area and are plain rows.
+  return undefined;
+}
+
+function WaitingRow({ item }: { item: WaitingCandidate }) {
+  const href = waitingHref(item);
+  const body = (
+    <>
+      <span className="flex min-w-0 flex-col">
+        <span className="truncate text-[15px] font-semibold">{item.label}</span>
+        <span className="text-[13px] text-ink-subtle">
+          {WAITING_KINDS[item.kind]}
+          {item.changedAt ? ` · ${formatUpdated(item.changedAt)}` : ''}
+        </span>
+      </span>
+      <Badge tone="warning">Waiting</Badge>
+    </>
+  );
+  const row = 'flex min-h-11 items-center justify-between gap-4 px-5 py-3';
+  return (
+    <li className="border-b border-card-border last:border-0">
+      {href ? (
+        <Link to={href} className={`${row} hover:bg-ink/[0.02]`}>
+          {body}
+        </Link>
+      ) : (
+        <div className={row}>{body}</div>
+      )}
+    </li>
+  );
+}
+
+function PublishPanel({ deploy }: { deploy: DeployState }) {
+  const waiting = useQuery({ queryKey: ['waiting'], queryFn: loadWaiting });
+  const items = waiting.data?.items ?? [];
+  const busy = deploy.active !== undefined || deploy.start.isPending;
+  const reason = busy
+    ? 'A deploy is running. Wait for it to finish.'
+    : waiting.data && items.length === 0
+      ? 'Nothing is waiting to deploy.'
+      : undefined;
+  return (
+    <section aria-labelledby="waiting-title" className={panel}>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-card-border px-5 py-4">
+        <div className="flex flex-col">
+          <h2 id="waiting-title" className="text-base font-semibold">
+            Waiting to deploy
+          </h2>
+          <p className="text-[13px] text-ink-subtle">
+            Published since the last successful deploy. Publishing in an editor only marks it; this puts it on the site.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            className="min-h-11"
+            disabled={busy}
+            onClick={() => {
+              deploy.start.mutate('rebuild');
+            }}
+          >
+            <RefreshCw aria-hidden="true" /> Rebuild site
+          </Button>
+          <Button
+            className="min-h-11"
+            disabled={busy || items.length === 0}
+            aria-describedby={reason ? 'publish-reason' : undefined}
+            onClick={() => {
+              deploy.start.mutate('content');
+            }}
+          >
+            <Rocket aria-hidden="true" /> Publish changes{items.length > 0 ? ` (${String(items.length)})` : ''}
+          </Button>
+        </div>
+      </div>
+      {reason && (
+        <p id="publish-reason" className="border-b border-card-border px-5 py-2 text-[13px] text-ink-muted">
+          {reason}
+        </p>
+      )}
+      {deploy.start.error && (
+        <p role="alert" className="border-b border-card-border px-5 py-3 text-sm text-[#b42318]">
+          Could not start the deploy: {errorMessage(deploy.start.error)}
+        </p>
+      )}
+      {deploy.status.error && (
+        <p className="border-b border-card-border px-5 py-2 text-[13px] text-ink-muted">
+          Could not check the deploy status: {errorMessage(deploy.status.error)}
+        </p>
+      )}
+      {deploy.shown && <DeployProgress deploy={deploy.shown} />}
+      {waiting.error ? (
+        <p role="alert" className="px-5 py-6 text-sm text-[#b42318]">
+          Could not read what is waiting: {errorMessage(waiting.error)}
+        </p>
+      ) : waiting.isPending ? (
+        <p className="px-5 py-6 text-sm text-ink-muted">Loading…</p>
+      ) : items.length === 0 ? (
+        <p className="px-5 py-6 text-sm text-ink-muted">The site is up to date with everything published.</p>
+      ) : (
+        <ul>
+          {items.map((item) => (
+            <WaitingRow key={`${item.kind}-${item.id}`} item={item} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
 
 function PendingRow({ item }: { item: PendingItem }) {
   const kind = item.kind === 'article' ? 'Article' : 'Project';
@@ -72,6 +192,7 @@ function DeployRowView({ deploy }: { deploy: DeployRow }) {
       <span className="flex flex-col">
         <span className="text-sm font-semibold">{when}</span>
         <span className="text-[13px] text-ink-subtle">
+          {REASON_LABELS[deploy.reason] ?? deploy.reason} ·{' '}
           {deploy.finished_at ? `Finished ${formatUpdated(deploy.finished_at)}` : 'Not finished'}
         </span>
       </span>
@@ -83,9 +204,9 @@ function DeployRowView({ deploy }: { deploy: DeployRow }) {
             target="_blank"
             rel="noreferrer"
             className="inline-flex min-h-11 items-center gap-1 text-[13px] font-medium text-ink-muted hover:text-ink"
-            aria-label={`View deploy from ${when} on GitHub Actions`}
+            aria-label={`${deploy.status === 'failed' ? 'Log of the failed deploy' : 'View deploy'} from ${when} on GitHub Actions`}
           >
-            Run <ArrowUpRight aria-hidden="true" className="size-3.5" />
+            {deploy.status === 'failed' ? 'Log' : 'Run'} <ArrowUpRight aria-hidden="true" className="size-3.5" />
           </a>
         )}
       </span>
@@ -93,8 +214,11 @@ function DeployRowView({ deploy }: { deploy: DeployRow }) {
   );
 }
 
-function Content({ data }: { data: OverviewData }) {
-  const deploy = lastDeployStat(data.deploys[0]);
+function Content({ data, deploy: deployState }: { data: OverviewData; deploy: DeployState }) {
+  const deploys = deployState.deploys;
+  // The function brings open deploys up to date; until it answers, the rows read from the table.
+  const history = deploys.length > 0 ? deploys : data.deploys;
+  const deploy = lastDeployStat(history[0]);
   return (
     <>
       <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Counts">
@@ -116,12 +240,17 @@ function Content({ data }: { data: OverviewData }) {
         <StatCard label="Last deploy" value={deploy.value} note={deploy.note} />
       </dl>
 
+      <PublishPanel deploy={deployState} />
+
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
         <section aria-labelledby="pending-title" className={panel}>
           <div className="flex items-center justify-between border-b border-card-border px-5 py-4">
-            <h2 id="pending-title" className="text-base font-semibold">
-              Unpublished changes
-            </h2>
+            <div className="flex flex-col">
+              <h2 id="pending-title" className="text-base font-semibold">
+                Unpublished changes
+              </h2>
+              <p className="text-[13px] text-ink-subtle">Edited after publishing: publish them in their editor.</p>
+            </div>
             <Link
               to="/articles"
               className="inline-flex min-h-11 items-center gap-1 text-[13px] font-medium text-ink-muted hover:text-ink"
@@ -130,9 +259,7 @@ function Content({ data }: { data: OverviewData }) {
             </Link>
           </div>
           {data.pending.length === 0 ? (
-            <p className="px-5 py-8 text-sm text-ink-muted">
-              Everything is published. Nothing waits for the next deploy.
-            </p>
+            <p className="px-5 py-8 text-sm text-ink-muted">Everything is published. No edits wait to be published.</p>
           ) : (
             <ul>
               {data.pending.map((item) => (
@@ -149,13 +276,13 @@ function Content({ data }: { data: OverviewData }) {
             </h2>
           </div>
           <div className="flex flex-col px-5 pb-2">
-            {data.deploys.length === 0 ? (
+            {history.length === 0 ? (
               <p className="py-6 text-sm text-ink-muted">
                 No deploys yet. Runs appear here once the site has been built from the admin.
               </p>
             ) : (
               <ul>
-                {data.deploys.map((d) => (
+                {history.map((d) => (
                   <DeployRowView key={d.id} deploy={d} />
                 ))}
               </ul>
@@ -183,6 +310,7 @@ function greeting(hour: number = new Date().getHours()): string {
 
 export function OverviewPage() {
   const overview = useQuery({ queryKey: ['overview'], queryFn: loadOverview });
+  const deploy = useDeploy();
   const pending = overview.data?.pending.length;
   return (
     <div className="flex flex-col gap-6">
@@ -193,7 +321,7 @@ export function OverviewPage() {
             ? 'Loading…'
             : pending === 0
               ? 'No unpublished changes.'
-              : `${plural(pending, 'unpublished change')} waiting for the next deploy.`
+              : `${plural(pending, 'unpublished change')} to publish in an editor.`
         }
         actions={
           <Button variant="outline" asChild>
@@ -209,7 +337,7 @@ export function OverviewPage() {
           Could not load the overview: {errorMessage(overview.error)}
         </p>
       )}
-      {overview.data && <Content data={overview.data} />}
+      {overview.data && <Content data={overview.data} deploy={deploy} />}
     </div>
   );
 }

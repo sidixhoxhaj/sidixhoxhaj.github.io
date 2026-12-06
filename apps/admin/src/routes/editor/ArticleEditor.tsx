@@ -234,7 +234,7 @@ export function ArticleEditor({ initial, onCreated }: ArticleEditorProps) {
       if (fresh.published_at) setValue('publishDate', fresh.published_at.slice(0, 10));
       savedVersion.current = version.current;
       setSaveState({ kind: 'saved', at: new Date().toISOString() });
-      setNotice('Published. The site shows it after the next deploy.');
+      setNotice('Published. It goes live with Publish changes on the Overview.');
       void queryClient.invalidateQueries({ queryKey: ['articles'] });
     } catch (error) {
       setNotice(`Publishing failed: ${errorMessage(error)}`);
@@ -304,6 +304,14 @@ export function ArticleEditor({ initial, onCreated }: ArticleEditorProps) {
           </Button>
         </div>
       </header>
+
+      <p className="text-[13px] text-ink-muted">
+        Publishing marks the change as ready. It goes live on the site with Publish changes on the{' '}
+        <Link to="/overview" className="font-medium underline">
+          Overview
+        </Link>
+        .
+      </p>
 
       {notice && (
         <p role="status" className="rounded-card border border-card-border bg-surface px-4 py-3 text-sm">

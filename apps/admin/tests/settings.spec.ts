@@ -95,10 +95,12 @@ test('edit the site text, photo, experience, social links and search settings, a
   await page.getByRole('button', { name: 'Cancel' }).click();
   const company = page.getByRole('listitem').filter({ hasText: `${prefix} Company` });
   const roles = page.getByRole('list', { name: 'Roles' }).getByRole('listitem');
-  const last = (await roles.count()) - 1;
-  await expect(roles.nth(last)).toContainText(`${prefix} Company`);
+  // Where the role sits, read from the rendered list (waits until the list has settled).
+  const position = async () => (await roles.allTextContents()).findIndex((text) => text.includes(`${prefix} Company`));
+  await expect.poll(position).toBeGreaterThan(0);
+  const startAt = await position();
   await page.getByRole('button', { name: `Move ${prefix} Company up` }).click();
-  await expect(roles.nth(last - 1)).toContainText(`${prefix} Company`);
+  await expect.poll(position).toBe(startAt - 1);
   await page.getByRole('button', { name: `Delete ${prefix} Company` }).click();
   await page.getByRole('button', { name: 'Delete role' }).click();
   await expect(company).toHaveCount(0);

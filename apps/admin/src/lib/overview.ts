@@ -1,8 +1,6 @@
-import type { Tables } from '@sx/db';
 import { hasUnpublishedChanges } from '@sx/shared';
+import { type DeployRow } from './deploys';
 import { supabase } from './supabase';
-
-export type DeployRow = Tables<'deploys'>;
 
 export interface PendingItem {
   kind: 'article' | 'project';
@@ -22,12 +20,6 @@ export interface OverviewData {
   skills: { overrides: number; featured: number };
   pending: PendingItem[];
   deploys: DeployRow[];
-}
-
-export const ACTIONS_URL = 'https://github.com/sidixhoxhaj/sidixhoxhaj.github.io/actions';
-
-export function deployRunUrl(deploy: Pick<DeployRow, 'github_run_id'>): string | undefined {
-  return deploy.github_run_id === null ? undefined : `${ACTIONS_URL}/runs/${String(deploy.github_run_id)}`;
 }
 
 /**

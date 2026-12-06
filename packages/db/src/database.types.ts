@@ -110,6 +110,7 @@ export type Database = {
           finished_at: string | null;
           github_run_id: number | null;
           id: string;
+          reason: string;
           status: Database['public']['Enums']['deploy_status'];
           triggered_by: string | null;
         };
@@ -119,6 +120,7 @@ export type Database = {
           finished_at?: string | null;
           github_run_id?: number | null;
           id?: string;
+          reason?: string;
           status?: Database['public']['Enums']['deploy_status'];
           triggered_by?: string | null;
         };
@@ -127,6 +129,7 @@ export type Database = {
           finished_at?: string | null;
           github_run_id?: number | null;
           id?: string;
+          reason?: string;
           status?: Database['public']['Enums']['deploy_status'];
           triggered_by?: string | null;
         };

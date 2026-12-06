@@ -14,3 +14,4 @@ export * from './projectChecklist';
 export * from './media-usage';
 export * from './skills-repo';
 export * from './social';
+export * from './deploys';
