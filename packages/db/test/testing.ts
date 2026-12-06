@@ -38,7 +38,10 @@ export async function createTestUser({ admin }: { admin: boolean }): Promise<Tes
 /** Deletes test users and the articles a test created (by slug prefix). */
 export async function cleanUp(users: TestUser[], slugPrefix?: string): Promise<void> {
   const service = serviceClient();
-  if (slugPrefix) await service.from('articles').delete().like('slug', `${slugPrefix}%`);
+  if (slugPrefix) {
+    await service.from('articles').delete().like('slug', `${slugPrefix}%`);
+    await service.from('projects').delete().like('slug', `${slugPrefix}%`);
+  }
   for (const user of users) await service.auth.admin.deleteUser(user.id);
 }
 
@@ -67,4 +70,57 @@ export async function tryInsertArticleAs(user: TestUser, secret: string): Promis
   if (verifyError) throw verifyError;
   const { error } = await client.from('articles').insert({ slug: `e2e-denied-${user.id}`, topic: 'ai' });
   return error ? error.message : null;
+}
+
+/** A copy of the site-wide content rows, so a test can put them back. */
+export interface SiteSnapshot {
+  settings: Database['public']['Tables']['site_settings']['Row'][];
+  translations: Database['public']['Tables']['site_settings_translations']['Row'][];
+  experience: Database['public']['Tables']['experience']['Row'][];
+  experienceTranslations: Database['public']['Tables']['experience_translations']['Row'][];
+  mediaPaths: string[];
+}
+
+/** Reads settings, settings translations, experience and the media index (service role). */
+export async function snapshotSite(): Promise<SiteSnapshot> {
+  const service = serviceClient();
+  const read = async <T>(query: PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> => {
+    const { data, error } = await query;
+    if (error) throw new Error(error.message);
+    return data ?? [];
+  };
+  const [settings, translations, experience, experienceTranslations, media] = await Promise.all([
+    read(service.from('site_settings').select('*')),
+    read(service.from('site_settings_translations').select('*')),
+    read(service.from('experience').select('*')),
+    read(service.from('experience_translations').select('*')),
+    read(service.from('media').select('path')),
+  ]);
+  return { settings, translations, experience, experienceTranslations, mediaPaths: media.map((row) => row.path) };
+}
+
+/** Puts the rows from `snapshotSite` back: removes added experience and media, restores edited rows. */
+export async function restoreSite(snapshot: SiteSnapshot): Promise<void> {
+  const service = serviceClient();
+  const check = (error: { message: string } | null) => {
+    if (error) throw new Error(error.message);
+  };
+  for (const row of snapshot.settings) {
+    check((await service.from('site_settings').update(row).eq('id', row.id)).error);
+  }
+  check((await service.from('site_settings_translations').upsert(snapshot.translations)).error);
+  const keep = snapshot.experience.map((row) => row.id);
+  const { data: current, error } = await service.from('experience').select('id');
+  check(error);
+  const added = (current ?? []).map((row) => row.id).filter((id) => !keep.includes(id));
+  if (added.length > 0) check((await service.from('experience').delete().in('id', added)).error);
+  check((await service.from('experience').upsert(snapshot.experience)).error);
+  check((await service.from('experience_translations').upsert(snapshot.experienceTranslations)).error);
+  const { data: media, error: mediaError } = await service.from('media').select('path');
+  check(mediaError);
+  const addedMedia = (media ?? []).map((row) => row.path).filter((path) => !snapshot.mediaPaths.includes(path));
+  if (addedMedia.length > 0) {
+    check((await service.from('media').delete().in('path', addedMedia)).error);
+    await service.storage.from('media').remove(addedMedia);
+  }
 }
