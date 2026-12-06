@@ -37,6 +37,8 @@ const inlineScriptHashes = readdirSync('src/scripts').map(
 export default defineConfig({
   site: 'https://sidixhoxhaj.github.io',
   output: 'static',
+  // Listen on the local network too, so `pnpm dev` can be opened from a phone.
+  server: { host: true },
   trailingSlash: 'always',
   i18n: {
     locales: ['en', 'nl', 'de', 'it'],

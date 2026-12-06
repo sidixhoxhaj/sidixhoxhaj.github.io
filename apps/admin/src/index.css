@@ -1,8 +1,46 @@
 @import 'tailwindcss';
 @import '@sx/tokens/theme.css';
+@import '@sx/tokens/prose.css';
+@import '@sx/tokens/loader.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/space-grotesk/latin-500.css';
+@import '@fontsource/space-grotesk/latin-700.css';
+@import '@fontsource/jetbrains-mono/latin-500.css';
 
 @layer base {
   body {
     @apply bg-bg font-body text-ink antialiased;
   }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+}
+
+/* Small uppercase field label, as in the editor design. */
+@utility eyebrow-admin {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-subtle);
+}
+
+/* Editor: Tiptap marks the empty first paragraph; the selected skill card gets a ring. */
+.ProseMirror .skill-card.ProseMirror-selectednode,
+.ProseMirror img.ProseMirror-selectednode {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+.ProseMirror pre code {
+  font-family: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
 }

@@ -28,6 +28,8 @@ pnpm lint | typecheck | test | build
 pnpm test:db         # access-rule (RLS) tests against the local stack
 pnpm --filter @sx/site build      # needs apps/site/.env; reads ai-lab via your gh login (SKILLS_FIXTURES=1 = test skill)
 pnpm --filter @sx/site test:e2e   # Playwright smoke tests over apps/site/dist
+pnpm admin:create <email> '<password>'  # create a local admin user
+pnpm --filter @sx/admin test:e2e  # admin smoke tests against the local stack (needs pnpm db:start)
 pnpm format
 ```
 
@@ -36,9 +38,9 @@ pnpm format
 - Work one phase at a time, on its own branch, with a pull request. Stop and report before the next phase.
 - TypeScript strict, no `any`. Content shapes come from `packages/shared` schemas, never redefined in an app.
 - Keep dependencies to the decided stack; ask before adding a package.
-- Database changes only through migrations in `supabase/migrations`. Every new table gets RLS policies in the same migration, using `public.is_admin()` for writes. Regenerate types after each migration (CI fails on drift).
+- Database changes only through migrations in `supabase/migrations`. Every new table gets RLS policies in the same migration, using `public.is_admin()` for writes, and explicit grants: tables and functions start with no rights for `anon` and `authenticated` (`20261207000400_least_privilege.sql`), so grant only what the apps use and add a check to `packages/db/test/rls.test.ts`. Regenerate types after each migration (CI fails on drift).
 - `is_admin()` is true only for a user in `admins` whose session passed two-factor authentication (aal2).
-- Never commit secrets or `.env` files; update `.env.example` when a variable is added. Apps only ever use the anon key.
+- The repo is public: security must never depend on the code being secret. Never commit secrets or `.env` files; update `.env.example` when a variable is added. Apps only ever use the anon key.
 - No placeholder or lorem text in shipped UI. Square-bracket placeholders like `[YOUR PHOTO]` must be gone before launch.
 - Semantic HTML, labels on every input, visible focus, WCAG AA contrast, 44px touch targets.
 - Public site: no email address, no CV, no phone number, no tracking other than Cloudflare Web Analytics.
@@ -57,6 +59,21 @@ pnpm format
 - New routes need an entry in `apps/site/tests/smoke.spec.ts`.
 - Lists show 10 items a page (`PAGE_SIZE` in `src/lib/listings.ts`); the pager appears only when there are more. Pages are static: `/writing/`, `/writing/page/2/`. Filters are links to their own paged lists: `/writing/topic/{topic}/`, `/work/kind/{kind}/`, `/ai/type/{type}/`. The search box (`ListSearch` island, matching in `@sx/shared/search`) searches every item of the current list, not just the page shown. Paging helpers (`pageCount`, `pageSlice`, `pagePath`, `pageLinks`) are in `packages/shared/src/pagination.ts`.
 - Tech icons live in `apps/site/src/icons/tech/{key}.svg` (single colour, `currentColor`); the keys and display names are `TECHS` in `packages/shared/src/tech.ts`. Adding a tool means adding both.
+
+## Admin notes
+
+- Structure: `src/lib` (supabase client, auth, and one data module per screen: articles, projects, overview, mediaLibrary, skills, settings; `media.ts` uploads), `src/components/ui` (shadcn-style building blocks on the site tokens: Button, Input/Textarea/Select/Label/FieldNote, Badge, DropdownMenu, ConfirmDialog, FormDialog, Panel, PageHeader), `src/components/layout` (AdminLayout sidebar, RequireAdmin gate), `src/components/editor` (RichEditor: Tiptap storing Markdown, with a `skillCard` node for `::skill{slug="…"}`) and `src/routes` (Login, ArticlesList, `editor/`, `overview/`, `projects/`, `skills/`, `media/`, `settings/`). Shared pieces used by several screens: `ArticleStatus`, `GalleryPanel`, `LocaleTabs`, `SaveStatus`, `Switch` in `src/components`.
+- Login is email and password, then a TOTP code; the first login enrolls an authenticator app. The UI gate is a convenience; the database (`is_admin()`: an `admins` row plus aal2) is the real check.
+- Editor: language tabs (en/nl/de/it) with "Copy from English". It autosaves about 2.5 seconds after a change, on blur and when the tab is hidden. A language with no text is not saved (its row is deleted). Word count and reading time are saved per language.
+- Publish calls the `publish_article` RPC, which sets `status`, `published_at` and `last_published_at` in one statement. The button is disabled while the publish checklist (`publishChecklist` in `packages/shared/src/checklist.ts`) fails. The slug of a published article is locked behind a confirm; changing it makes the database write a redirect.
+- Uploads: `uploadImage` checks type and size (`imageUploadError` in `packages/shared/src/media.ts`), refuses SVGs with scripts, stores the file at `{yyyy}/{mm}/{uuid}.{ext}` and adds a `media` row with size and alt text per locale.
+- Preview renders the editor HTML with the shared article styles in `@sx/tokens/prose.css`, which the site uses too. The intro loader styles are shared the same way (`@sx/tokens/loader.css`): the site shows the loader on the first visit, the admin login every time (`IntroLoader`).
+- Overview: unpublished changes (`hasUnpublishedChanges` on articles and projects; never-published drafts are just drafts), counts and deploy history from `deploys`. The Publish changes button comes with the publish pipeline.
+- Projects follow the article pattern: `publish_project` RPC, `projectChecklist`, a gallery reordered by drag or by buttons, alt text per image on its `media` row.
+- AI Lab (skills, agents and MCP servers, with type tabs) reads the public ai-lab repo through the GitHub API in the browser (`skillRoots`, `readSkillManifest` in `packages/shared/src/skills-repo.ts`); featured, order and category are saved in `skill_overrides`.
+- Media: WordPress-style library: an upload area always at the top, grid and list views, filters (used/unused, month), search, bulk select, drag-and-drop upload anywhere on the page, and an attachment details dialog at `/media?item=<id>` (alt text per language, copy URL, delete only when unused: `mediaUsage` in `packages/shared/src/media-usage.ts`). File size and type come from the storage metadata.
+- Settings: page texts and the Now list per language, photo, experience, social links (`https` only, no mailto/tel: `packages/shared/src/social.ts`), AI crawlers and search verification. Text autosaves; each experience role has its own Save.
+- Admin smoke tests run their own Vite server on 5174 next to `pnpm dev`. Each test creates its own users; the settings test snapshots and restores the settings rows.
 
 ## Data notes
 
