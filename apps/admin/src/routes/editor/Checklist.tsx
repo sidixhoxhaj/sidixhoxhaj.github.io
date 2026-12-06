@@ -1,10 +1,9 @@
-import type { ChecklistItem } from '@sx/shared';
 import { Check, X } from 'lucide-react';
 import { Panel, PanelTitle } from '../../components/ui/card';
 import { cn } from '../../lib/utils';
 
 /** The publish checklist; Publish stays disabled while an item fails. */
-export function Checklist({ items }: { items: ChecklistItem[] }) {
+export function Checklist({ items }: { items: { id: string; label: string; ok: boolean; detail?: string }[] }) {
   const failing = items.filter((item) => !item.ok).length;
   return (
     <Panel aria-labelledby="checklist-title">
