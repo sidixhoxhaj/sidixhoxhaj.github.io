@@ -2,15 +2,16 @@
 -- piece of it can be edited from the admin.
 
 alter table public.site_settings
-  -- Stack list on the About page; tool names are the same in every language.
-  add column stack text[] not null default '{}',
-  -- Photo on Home and About: a path inside the media bucket.
+  -- Photo on Home and in article bylines: a path inside the media bucket.
   add column photo_path text;
 
+-- Tools used in each role, shown as icons on Career. Values are keys of TECHS in packages/shared.
+alter table public.experience
+  add column stack text[] not null default '{}';
+
 alter table public.site_settings_translations
-  -- "What I do" cards on About: [{ "title": "…", "description": "…" }]
-  add column what_i_do jsonb not null default '[]' check (jsonb_typeof(what_i_do) = 'array'),
   -- Intro lines under the page titles.
   add column ai_intro text not null default '',
   add column writing_intro text not null default '',
-  add column work_intro text not null default '';
+  add column work_intro text not null default '',
+  add column career_intro text not null default '';

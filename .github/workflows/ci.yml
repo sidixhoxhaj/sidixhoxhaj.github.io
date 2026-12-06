@@ -59,6 +59,10 @@ jobs:
           pnpm db:types
           git diff --exit-code -- packages/db/src/database.types.ts
 
+      # Example article and project (plus drafts) that the tests check against.
+      - name: Load test content
+        run: pnpm db:seed:test
+
       - name: Access rule tests
         run: pnpm test:db
 
@@ -67,7 +71,7 @@ jobs:
           pnpm exec supabase status -o env --override-name api.url=SUPABASE_URL --override-name auth.anon_key=SUPABASE_ANON_KEY \
             | grep -E '^(SUPABASE_URL|SUPABASE_ANON_KEY)=' | tr -d '"' >> "$GITHUB_ENV"
 
-      # The ai-lab repo is still private: build with the sample skill in apps/site/fixtures.
+      # Build with the test skill in apps/site/tests/fixtures, not the real ai-lab repo.
       - name: Build the site
         run: pnpm --filter @sx/site build
         env:

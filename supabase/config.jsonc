@@ -135,15 +135,16 @@
     // The maximum file size allowed (e.g. "5MB", "500KB").
     "file_size_limit": "10MiB",
 
-    // Uncomment to configure local storage buckets
-    // "buckets": {
-    //   "images": {
-    //     "public": false,
-    //     "file_size_limit": "50MiB",
-    //     "allowed_mime_types": ["image/png", "image/jpeg"],
-    //     "objects_path": "./images"
-    //   }
-    // },
+    // Local only: the media bucket itself comes from the media migration; this uploads the
+    // seed images (supabase/seed-media) into it, mirroring the {yyyy}/{mm}/{uuid}.{ext} layout.
+    "buckets": {
+      "media": {
+        "public": true,
+        "file_size_limit": "10MiB",
+        "allowed_mime_types": ["image/jpeg", "image/png", "image/webp", "image/avif", "image/svg+xml"],
+        "objects_path": "./seed-media"
+      }
+    },
 
     // Allow connections via S3 compatible clients
     "s3_protocol": {
