@@ -37,6 +37,8 @@ pnpm dev          # site: http://localhost:4321  admin: http://localhost:5173
 
 Copy `apps/site/.env.example` and `apps/admin/.env.example` to `.env` files and fill in the keys printed by `pnpm db:start` when you need the apps to read from Supabase. The site needs Supabase for every build: without it the build fails rather than ship an empty site.
 
+To try it on a phone or tablet on the same Wi-Fi, open the `Network` address that `pnpm dev` prints (e.g. `http://192.168.1.20:5173`). Both dev servers listen on the local network, and the admin then reaches the local Supabase at that same address. macOS may ask once whether Node may accept incoming connections: allow it.
+
 ## The admin
 
 Run it locally:

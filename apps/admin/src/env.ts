@@ -5,8 +5,23 @@ function required(name: 'VITE_SUPABASE_URL' | 'VITE_SUPABASE_ANON_KEY'): string 
   return value;
 }
 
+const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]']);
+
+/**
+ * The local stack listens on every network interface. When the admin is opened from another
+ * device (http://192.168.x.x:5173), 127.0.0.1 would point at that device, so use the address
+ * the page was loaded from. Production URLs are never loopback, so they pass unchanged.
+ */
+function reachable(value: string): string {
+  const url = new URL(value);
+  if (LOOPBACK.has(url.hostname) && !LOOPBACK.has(window.location.hostname)) {
+    url.hostname = window.location.hostname;
+  }
+  return url.origin;
+}
+
 export const env = {
-  supabaseUrl: required('VITE_SUPABASE_URL'),
+  supabaseUrl: reachable(required('VITE_SUPABASE_URL')),
   supabaseAnonKey: required('VITE_SUPABASE_ANON_KEY'),
   /** The public site, for "View site" and "View on site" links. */
   siteUrl: import.meta.env.VITE_SITE_URL ?? 'https://sidixhoxhaj.github.io',

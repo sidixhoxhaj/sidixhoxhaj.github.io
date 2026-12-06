@@ -4,5 +4,6 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  server: { port: 5173, strictPort: true },
+  // host: true also listens on the local network, so phones and tablets can open the dev server.
+  server: { port: 5173, strictPort: true, host: true },
 });
