@@ -1,17 +1,18 @@
 import en from '../i18n/en.json';
 import nl from '../i18n/nl.json';
-import sq from '../i18n/sq.json';
+import de from '../i18n/de.json';
+import it from '../i18n/it.json';
 import type { Locale } from './locales';
 
 /** English is the reference: every other locale must have exactly its keys. */
 export type Messages = typeof en;
 
 /**
- * Typed against English, so a key missing from nl.json or sq.json fails
+ * Typed against English, so a key missing from another locale file fails
  * typecheck (and with it the build). i18n.test.ts also catches extra keys
  * and empty strings.
  */
-export const messages: Record<Locale, Messages> = { en, nl, sq };
+export const messages: Record<Locale, Messages> = { en, nl, de, it };
 
 type Join<K, P> = K extends string ? (P extends string ? `${K}.${P}` : never) : never;
 type Paths<T> = T extends string ? never : { [K in keyof T]: T[K] extends string ? K : Join<K, Paths<T[K]>> }[keyof T];

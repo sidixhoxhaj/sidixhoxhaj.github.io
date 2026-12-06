@@ -2,13 +2,16 @@
   "nav": {
     "main": "Hoofdmenu",
     "home": "Home",
-    "ai": "AI",
+    "ai": "AI Lab",
     "writing": "Schrijven",
     "work": "Werk",
-    "about": "Over mij"
+    "career": "Loopbaan",
+    "menu": "Menu",
+    "close": "Sluiten"
   },
   "a11y": {
-    "skipToContent": "Naar de inhoud"
+    "skipToContent": "Naar de inhoud",
+    "newTab": "(opent in een nieuw tabblad)"
   },
   "language": {
     "menuLabel": "Taal: {language}"
@@ -23,10 +26,11 @@
     "aiDescription": "Open-source AI-skills, agents en MCP-servers van Sidi Xhoxhaj, klaar om te installeren in Claude Code en andere coding agents.",
     "writingDescription": "Artikelen van Sidi Xhoxhaj over frontend engineering, groei-experimenten, iOS en bouwen met AI.",
     "workDescription": "Producten en zijprojecten die Sidi Xhoxhaj van begin tot eind ontwerpt en bouwt: iOS-apps, SaaS en open source.",
-    "aboutDescription": "Over Sidi Xhoxhaj: senior frontend engineer uit Albanië, woont in Haarlem. Ervaring, stack en waar je me vindt."
+    "careerDescription": "Loopbaan van Sidi Xhoxhaj: senior frontend engineer in Nederland. Rollen, resultaten en de tools die ik gebruik."
   },
   "footer": {
-    "cta": "Zeg hallo op LinkedIn",
+    "ctaStart": "Zeg hallo op",
+    "ctaOr": "of",
     "social": "Sociale media",
     "copyright": "© {year} Sidi Xhoxhaj",
     "privacy": "Alleen Cloudflare Web Analytics zonder cookies: geen cookies, geen persoonsgegevens."
@@ -39,19 +43,16 @@
     "now": "Nu",
     "writingIntro": "Notities over frontend, groei-experimenten en bouwen met AI.",
     "allArticles": "Alle artikelen →",
-    "aiTitle": "AI-skills & agents",
+    "aiTitle": "AI Lab",
     "aiIntro": "Open source en klaar om te installeren in je eigen setup.",
     "browseLibrary": "Bekijk de bibliotheek →",
-    "allWork": "Al het werk →"
+    "allWork": "Al het werk →",
+    "articlesOne": "{count} artikel",
+    "articlesOther": "{count} artikelen",
+    "projectsOne": "{count} project",
+    "projectsOther": "{count} projecten"
   },
   "ai": {
-    "titleStart": "AI-skills",
-    "titleHighlight": "& agents.",
-    "filterLabel": "Filter",
-    "filterAll": "Alles",
-    "filterSkill": "Skills",
-    "filterAgent": "Agents",
-    "filterMcp": "MCP-servers",
     "countOne": "{count} item",
     "countOther": "{count} items",
     "viewOnGitHub": "Bekijk op GitHub ↗",
@@ -59,7 +60,7 @@
     "github": "GitHub ↗",
     "copy": "Kopiëren",
     "copied": "Gekopieerd",
-    "backToAll": "← Alle skills & agents",
+    "backToAll": "← AI Lab",
     "whatItDoes": "Wat het doet",
     "examplePrompts": "Voorbeeldprompts",
     "whatsInside": "Wat erin zit",
@@ -72,15 +73,16 @@
     "typeAgent": "Agent",
     "typeMcp": "MCP-server",
     "mcpConfig": "Voeg dit toe aan de configuratie van je MCP-client:",
-    "relatedArticle": "Artikel: {title}"
+    "relatedArticle": "Artikel: {title}",
+    "filterSkill": "Skills",
+    "filterAgent": "Agents",
+    "filterMcp": "MCP-servers"
   },
   "writing": {
     "featured": "Uitgelicht",
     "filterLabel": "Filter op onderwerp",
-    "all": "Alles",
     "minRead": "{minutes} min lezen",
     "backToAll": "← Alle artikelen",
-    "share": "Delen",
     "copyLink": "Link kopiëren",
     "linkCopied": "Link gekopieerd",
     "keepReading": "Verder lezen"
@@ -96,8 +98,8 @@
     "viewProject": "Bekijk project →",
     "backToAll": "← Al het werk",
     "appStore": "App Store",
-    "github": "GitHub ↗",
-    "liveSite": "Live site ↗",
+    "github": "GitHub",
+    "liveSite": "Live site",
     "images": "Projectafbeeldingen",
     "carousel": "carrousel",
     "previousImage": "Vorige afbeelding",
@@ -118,22 +120,29 @@
     "open_source": "Open source",
     "client": "Klantwerk"
   },
-  "about": {
-    "whatIDo": "Wat ik doe",
+  "career": {
     "experience": "Ervaring",
     "stack": "Stack",
-    "elsewhere": "Elders",
     "present": "nu"
-  },
-  "search": {
-    "label": "Zoeken",
-    "writingPlaceholder": "Artikelen zoeken",
-    "aiPlaceholder": "Skills en agents zoeken",
-    "noResults": "Geen resultaten voor “{query}”."
   },
   "notFound": {
     "title": "Pagina niet gevonden",
     "body": "Deze pagina bestaat niet of is verplaatst.",
     "home": "Naar de homepage"
+  },
+  "pagination": {
+    "label": "Pagina's",
+    "previous": "Vorige",
+    "next": "Volgende",
+    "page": "Pagina {page}"
+  },
+  "list": {
+    "all": "Alles",
+    "search": "Zoek in {list}",
+    "searchPlaceholder": "Zoeken…",
+    "resultsOne": "{count} resultaat",
+    "resultsOther": "{count} resultaten",
+    "noResults": "Niets gevonden voor “{query}”.",
+    "filterByType": "Filter op type"
   }
 }

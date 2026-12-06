@@ -27,8 +27,11 @@ const PAIRS: [ColorToken, ColorToken, number][] = [
   ['code-ink', 'code', 4.5],
   ['code-muted', 'code', 4.5],
   ['bg', 'ink', 4.5],
-  // The logo dot and the period after page titles are large display text.
-  ['accent-ink', 'bg', 3],
+  // Green text and link underlines on the page ("Link copied", hover states, title dots).
+  ['accent-ink', 'bg', 4.5],
+  ['accent-ink', 'surface', 4.5],
+  // Lime underlines and arrows in the footer, which is dark in both themes.
+  ['accent', 'footer', 3],
 ];
 
 describe.each([

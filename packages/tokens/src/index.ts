@@ -29,7 +29,7 @@ export const colors = {
   /** Lime highlight behind dark text */
   accent: '#C8F169',
   /** Logo dot and small accents on light backgrounds */
-  'accent-ink': '#5E8A00',
+  'accent-ink': '#4F7500',
   /** Text on the lime accent; dark in both themes */
   'on-accent': '#111111',
   /** Code blocks and install commands */

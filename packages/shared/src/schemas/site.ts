@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { TECH_KEYS } from '../tech';
 import {
   dateSchema,
   localeSchema,
@@ -23,6 +24,7 @@ export const experienceSchema = z.object({
   start_date: dateSchema,
   end_date: dateSchema.nullable(),
   sort_order: z.number().int(),
+  stack: z.array(z.enum(TECH_KEYS)),
   updated_at: timestampSchema,
 });
 
@@ -50,26 +52,20 @@ export const siteSettingsSchema = z.object({
   social_links: socialLinksSchema,
   allow_ai_crawlers: z.boolean(),
   search_verification: searchVerificationSchema,
-  stack: z.array(z.string()),
   photo_path: mediaPathSchema.nullable(),
   updated_at: timestampSchema,
 });
 
-/** A "What I do" card on the About page. */
-export const whatIDoItemSchema = z.object({
-  title: z.string(),
-  description: z.string(),
-});
-
+/** Per-locale site text: Home intro, Now list, Career bio and page intros. */
 export const siteSettingsTranslationSchema = z.object({
   locale: localeSchema,
   intro_md: z.string(),
   now_items: z.array(z.string()),
   about_bio_md: z.string(),
-  what_i_do: z.array(whatIDoItemSchema),
   ai_intro: z.string(),
   writing_intro: z.string(),
   work_intro: z.string(),
+  career_intro: z.string(),
   updated_at: timestampSchema,
 });
 
@@ -78,5 +74,4 @@ export type Experience = z.infer<typeof experienceSchema>;
 export type ExperienceTranslation = z.infer<typeof experienceTranslationSchema>;
 export type SocialLinks = z.infer<typeof socialLinksSchema>;
 export type SiteSettings = z.infer<typeof siteSettingsSchema>;
-export type WhatIDoItem = z.infer<typeof whatIDoItemSchema>;
 export type SiteSettingsTranslation = z.infer<typeof siteSettingsTranslationSchema>;

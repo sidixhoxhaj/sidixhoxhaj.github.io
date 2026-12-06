@@ -2,13 +2,16 @@
   "nav": {
     "main": "Main",
     "home": "Home",
-    "ai": "AI",
+    "ai": "AI Lab",
     "writing": "Writing",
     "work": "Work",
-    "about": "About"
+    "career": "Career",
+    "menu": "Menu",
+    "close": "Close"
   },
   "a11y": {
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "newTab": "(opens in a new tab)"
   },
   "language": {
     "menuLabel": "Language: {language}"
@@ -23,10 +26,11 @@
     "aiDescription": "Open-source AI skills, agents and MCP servers by Sidi Xhoxhaj, ready to install in Claude Code and other coding agents.",
     "writingDescription": "Articles by Sidi Xhoxhaj on frontend engineering, growth experiments, iOS and building with AI.",
     "workDescription": "Products and side projects Sidi Xhoxhaj designs and builds end to end: iOS apps, SaaS and open source.",
-    "aboutDescription": "About Sidi Xhoxhaj: senior frontend engineer from Albania, living in Haarlem. Experience, stack and where to find me."
+    "careerDescription": "Career of Sidi Xhoxhaj: senior frontend engineer based in the Netherlands. Roles, results and the tools I use."
   },
   "footer": {
-    "cta": "Say hi on LinkedIn",
+    "ctaStart": "Say hi on",
+    "ctaOr": "or",
     "social": "Social",
     "copyright": "© {year} Sidi Xhoxhaj",
     "privacy": "Cookieless Cloudflare Web Analytics only: no cookies, no personal data."
@@ -39,19 +43,16 @@
     "now": "Now",
     "writingIntro": "Notes on frontend, growth experiments and building with AI.",
     "allArticles": "All articles →",
-    "aiTitle": "AI skills & agents",
+    "aiTitle": "AI Lab",
     "aiIntro": "Open source and ready to install in your own setup.",
     "browseLibrary": "Browse the library →",
-    "allWork": "All work →"
+    "allWork": "All work →",
+    "articlesOne": "{count} article",
+    "articlesOther": "{count} articles",
+    "projectsOne": "{count} project",
+    "projectsOther": "{count} projects"
   },
   "ai": {
-    "titleStart": "AI skills",
-    "titleHighlight": "& agents.",
-    "filterLabel": "Filter",
-    "filterAll": "All",
-    "filterSkill": "Skills",
-    "filterAgent": "Agents",
-    "filterMcp": "MCP servers",
     "countOne": "{count} item",
     "countOther": "{count} items",
     "viewOnGitHub": "View on GitHub ↗",
@@ -59,7 +60,7 @@
     "github": "GitHub ↗",
     "copy": "Copy",
     "copied": "Copied",
-    "backToAll": "← All skills & agents",
+    "backToAll": "← AI Lab",
     "whatItDoes": "What it does",
     "examplePrompts": "Example prompts",
     "whatsInside": "What's inside",
@@ -72,15 +73,16 @@
     "typeAgent": "Agent",
     "typeMcp": "MCP server",
     "mcpConfig": "Add this to your MCP client config:",
-    "relatedArticle": "Article: {title}"
+    "relatedArticle": "Article: {title}",
+    "filterSkill": "Skills",
+    "filterAgent": "Agents",
+    "filterMcp": "MCP servers"
   },
   "writing": {
     "featured": "Featured",
     "filterLabel": "Filter by topic",
-    "all": "All",
     "minRead": "{minutes} min read",
     "backToAll": "← All writing",
-    "share": "Share",
     "copyLink": "Copy link",
     "linkCopied": "Link copied",
     "keepReading": "Keep reading"
@@ -96,8 +98,8 @@
     "viewProject": "View project →",
     "backToAll": "← All work",
     "appStore": "App Store",
-    "github": "GitHub ↗",
-    "liveSite": "Live site ↗",
+    "github": "GitHub",
+    "liveSite": "Live site",
     "images": "Project images",
     "carousel": "carousel",
     "previousImage": "Previous image",
@@ -118,22 +120,29 @@
     "open_source": "Open source",
     "client": "Client work"
   },
-  "about": {
-    "whatIDo": "What I do",
+  "career": {
     "experience": "Experience",
     "stack": "Stack",
-    "elsewhere": "Elsewhere",
     "present": "now"
-  },
-  "search": {
-    "label": "Search",
-    "writingPlaceholder": "Search articles",
-    "aiPlaceholder": "Search skills and agents",
-    "noResults": "No results for “{query}”."
   },
   "notFound": {
     "title": "Page not found",
     "body": "This page doesn't exist or has moved.",
     "home": "Go to the homepage"
+  },
+  "pagination": {
+    "label": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page}"
+  },
+  "list": {
+    "all": "All",
+    "search": "Search {list}",
+    "searchPlaceholder": "Search…",
+    "resultsOne": "{count} result",
+    "resultsOther": "{count} results",
+    "noResults": "Nothing found for “{query}”.",
+    "filterByType": "Filter by type"
   }
 }
