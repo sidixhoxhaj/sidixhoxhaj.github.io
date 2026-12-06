@@ -75,8 +75,7 @@ test('upload, switch views, describe, step through, copy and delete; a used imag
   await page.getByRole('link', { name: 'Media' }).click();
   await expect(page.getByRole('heading', { name: 'Media Library', level: 1 })).toBeVisible();
 
-  // Add new opens the upload panel; two files upload at once.
-  await page.getByRole('button', { name: 'Add new' }).click();
+  // The upload area is always there; two files upload at once.
   await expect(page.getByText('Drop files to upload')).toBeVisible();
   await page
     .getByLabel('Upload images')
@@ -85,7 +84,6 @@ test('upload, switch views, describe, step through, copy and delete; a used imag
     );
   await expect(page.getByTestId('upload-queue').getByText('Uploaded')).toHaveCount(2);
   await page.getByRole('button', { name: 'Dismiss' }).click();
-  await page.getByRole('button', { name: 'Add new' }).click();
 
   const { data: rows } = await service
     .from('media')

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { matchesQuery } from '@sx/shared';
-import { LayoutGrid, List, Plus, Search } from 'lucide-react';
+import { LayoutGrid, List, Search } from 'lucide-react';
 import { useCallback, useId, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { ConfirmDialog } from '../../components/ui/alert-dialog';
@@ -39,7 +39,6 @@ export function MediaPage() {
   const media = useQuery({ queryKey: ['media'], queryFn: listMedia });
 
   const [view, setViewState] = useState<View>(storedView);
-  const [panelOpen, setPanelOpen] = useState(false);
   const [usage, setUsage] = useState<UsageFilter>('all');
   const [month, setMonth] = useState('');
   const [query, setQuery] = useState('');
@@ -124,23 +123,9 @@ export function MediaPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader
-        title="Media Library"
-        actions={
-          <Button
-            variant="outline"
-            aria-expanded={panelOpen}
-            aria-controls={panelId}
-            onClick={() => {
-              setPanelOpen(!panelOpen);
-            }}
-          >
-            <Plus aria-hidden="true" /> Add new
-          </Button>
-        }
-      />
+      <PageHeader title="Media Library" />
       <DropOverlay onFiles={uploads.add} />
-      {panelOpen && <UploadPanel id={panelId} onFiles={uploads.add} />}
+      <UploadPanel id={panelId} onFiles={uploads.add} />
       <UploadQueue entries={uploads.entries} onClear={uploads.clear} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -265,7 +250,7 @@ export function MediaPage() {
       )}
       {media.data && items.length === 0 && (
         <p className="rounded-card border border-card-border bg-surface px-4 py-10 text-center text-sm text-ink-muted">
-          {all.length === 0 ? 'No media yet. Use “Add new” to upload the first image.' : 'No media found.'}
+          {all.length === 0 ? 'No media yet. Drop images above to upload the first one.' : 'No media found.'}
         </p>
       )}
       {items.length > 0 && (
