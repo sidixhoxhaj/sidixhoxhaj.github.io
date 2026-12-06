@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '@sx/tokens/theme.css';
 @import '@sx/tokens/prose.css';
+@import '@sx/tokens/loader.css';
 @import '@fontsource/inter/latin-400.css';
 @import '@fontsource/inter/latin-500.css';
 @import '@fontsource/inter/latin-600.css';

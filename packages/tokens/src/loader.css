@@ -1,0 +1,73 @@
+/*
+ * Intro loader: the name is typed out over a dark screen, then it fades at 1.6 s.
+ * Shown only inside an element with .intro (the site adds it to <html> on the first visit;
+ * the admin login wraps it every time). Shared by the site and the admin.
+ */
+.loader {
+  display: none;
+}
+.intro .loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  background: #0a0a0a;
+  color: #f2f2ee;
+  animation: loader-out 0.3s ease-in 1.6s forwards;
+}
+.loader-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  letter-spacing: -0.02em;
+  white-space: pre;
+}
+.loader-dot {
+  color: #c8f169;
+}
+.loader-caret {
+  display: inline-block;
+  width: 3px;
+  height: 0.9em;
+  margin-left: 2px;
+  vertical-align: -0.08em;
+  background: #c8f169;
+  animation: caret-blink 0.5s steps(1) 1.05s infinite;
+}
+.loader-bar {
+  width: 8rem;
+  height: 2px;
+  background: #232321;
+  overflow: hidden;
+}
+.loader-bar::after {
+  content: '';
+  display: block;
+  height: 100%;
+  background: #c8f169;
+  transform-origin: left;
+  animation: loader-progress 1.2s cubic-bezier(0.3, 0.6, 0.4, 1) forwards;
+}
+@keyframes loader-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes loader-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

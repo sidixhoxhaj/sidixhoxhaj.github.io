@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '@sx/tokens/theme.css';
 @import '@sx/tokens/prose.css';
+@import '@sx/tokens/loader.css';
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
@@ -70,76 +71,6 @@
   color: var(--color-on-accent);
   padding-inline: 0.25rem;
   box-decoration-break: clone;
-}
-
-/* First-visit loader: shown only when the head script adds .intro to <html>. */
-.loader {
-  display: none;
-}
-.intro .loader {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1.5rem;
-  background: #0a0a0a;
-  color: #f2f2ee;
-  animation: loader-out 0.3s ease-in 1.6s forwards;
-}
-.loader-name {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(1.75rem, 5vw, 2.5rem);
-  letter-spacing: -0.02em;
-  white-space: pre;
-}
-.loader-dot {
-  color: #c8f169;
-}
-.loader-caret {
-  display: inline-block;
-  width: 3px;
-  height: 0.9em;
-  margin-left: 2px;
-  vertical-align: -0.08em;
-  background: #c8f169;
-  animation: caret-blink 0.5s steps(1) 1.05s infinite;
-}
-.loader-bar {
-  width: 8rem;
-  height: 2px;
-  background: #232321;
-  overflow: hidden;
-}
-.loader-bar::after {
-  content: '';
-  display: block;
-  height: 100%;
-  background: #c8f169;
-  transform-origin: left;
-  animation: loader-progress 1.2s cubic-bezier(0.3, 0.6, 0.4, 1) forwards;
-}
-@keyframes loader-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-@keyframes caret-blink {
-  50% {
-    opacity: 0;
-  }
-}
-@keyframes loader-out {
-  to {
-    opacity: 0;
-    visibility: hidden;
-  }
 }
 
 /* Tech icons (src/icons/tech): cut-outs take the page colour, secondary shapes a lighter tone. */

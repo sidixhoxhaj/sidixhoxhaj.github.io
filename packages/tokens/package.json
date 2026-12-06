@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./theme.css": "./src/theme.css",
-    "./prose.css": "./src/prose.css"
+    "./prose.css": "./src/prose.css",
+    "./loader.css": "./src/loader.css"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

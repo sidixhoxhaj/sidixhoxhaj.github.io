@@ -3,6 +3,7 @@ import { useEffect, useState, type SubmitEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { Navigate, useLocation } from 'react-router';
 import { z } from 'zod';
+import { IntroLoader } from '../components/layout/IntroLoader';
 import { Button } from '../components/ui/button';
 import { FieldNote, Input, Label } from '../components/ui/input';
 import { useAuth } from '../lib/auth';
@@ -23,6 +24,7 @@ export function LoginPage() {
   if (stage === 'admin') return <Navigate to={from} replace />;
   return (
     <main className="flex min-h-dvh items-center justify-center bg-bg px-5 py-12">
+      <IntroLoader />
       <div className="flex w-full max-w-[400px] flex-col gap-6 rounded-card border border-card-border bg-surface p-8">
         <p className="font-display text-lg font-bold tracking-[-0.02em]">
           Sidi Xhoxhaj<span className="text-accent-ink">.</span> <span className="text-ink-muted">Admin</span>

@@ -16,6 +16,15 @@ test('signed out, Articles redirects to the login screen', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
 });
 
+test('the login page shows the intro loader every time it opens', async ({ page }) => {
+  for (let visit = 0; visit < 2; visit += 1) {
+    await page.goto('/login');
+    await expect(page.getByTestId('intro-loader')).toBeVisible();
+    await expect(page.getByTestId('intro-loader')).toContainText('Sidi Xhoxhaj.');
+    await expect(page.getByTestId('intro-loader')).toHaveCount(0, { timeout: 4000 });
+  }
+});
+
 test('an admin sets up two-factor login and lands on Overview', async ({ page }) => {
   const user = await createTestUser({ admin: true });
   users.push(user);
