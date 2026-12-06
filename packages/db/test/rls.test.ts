@@ -143,6 +143,33 @@ describe('anonymous visitor', () => {
     expect(stillThere?.length).toBe(before?.length);
   });
 
+  it('has no write rights at all, not only rows hidden by row level security', async () => {
+    // "permission denied for table" comes from the grants, before any row level security policy.
+    // A filter that matches no row, so a regression could never delete real data.
+    const nowhere = '00000000-0000-4000-8000-000000000000';
+    const attempts = await Promise.all([
+      anon.from('articles').delete().eq('id', nowhere),
+      anon.from('article_translations').delete().eq('article_id', nowhere),
+      anon.from('projects').delete().eq('id', nowhere),
+      anon.from('project_translations').delete().eq('project_id', nowhere),
+      anon.from('experience').delete().eq('id', nowhere),
+      anon.from('experience_translations').delete().eq('experience_id', nowhere),
+      anon.from('skill_overrides').delete().eq('slug', nowhere),
+      anon.from('site_settings').delete().eq('id', false),
+      anon.from('site_settings_translations').delete().eq('locale', 'en').eq('intro_md', nowhere),
+      anon.from('media').delete().eq('id', nowhere),
+      anon.from('redirects').delete().eq('from_path', nowhere),
+    ]);
+    for (const { error } of attempts) expect(error?.message).toMatch(/permission denied for table/);
+  });
+
+  it('cannot run the publish functions', async () => {
+    const article = await anon.rpc('publish_article', { article_id: DRAFT_ARTICLE_ID });
+    const project = await anon.rpc('publish_project', { project_id: DRAFT_PROJECT_ID });
+    expect(article.error?.message).toMatch(/permission denied/);
+    expect(project.error?.message).toMatch(/permission denied/);
+  });
+
   it('cannot upload to the media bucket', async () => {
     const { error } = await anon.storage
       .from('media')
