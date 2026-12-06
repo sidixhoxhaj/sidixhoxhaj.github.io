@@ -1,6 +1,7 @@
 ---
-import CopyButton from './islands/CopyButton';
-import { t, type Locale } from '../lib/i18n';
+import CopyButton from '../islands/CopyButton';
+import ButtonLink from '../ui/ButtonLink.astro';
+import { t, type Locale } from '../../lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -8,6 +9,7 @@ interface Props {
   githubUrl?: string | undefined;
 }
 
+/** Copyable install command with an optional "View on GitHub" button. */
 const { locale, command, githubUrl } = Astro.props;
 ---
 
@@ -19,11 +21,8 @@ const { locale, command, githubUrl } = Astro.props;
     <CopyButton client:visible text={command} label={t(locale, 'ai.copy')} copiedLabel={t(locale, 'ai.copied')} />
   </div>
   {githubUrl && (
-    <a
-      href={githubUrl}
-      class="flex min-h-13 items-center gap-2 rounded-button border border-ink px-[18px] text-[15px] font-semibold"
-    >
+    <ButtonLink href={githubUrl} size="lg">
       {t(locale, 'ai.viewOnGitHub')}
-    </a>
+    </ButtonLink>
   )}
 </div>

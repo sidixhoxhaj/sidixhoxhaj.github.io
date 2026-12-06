@@ -1,0 +1,22 @@
+---
+import Cover from '../ui/Cover.astro';
+import type { ArticleView, ImageInfo } from '../../lib/content';
+import { fallbackLang, minRead, paths, topicLabel, type Locale } from '../../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  post: ArticleView;
+  cover?: ImageInfo | undefined;
+}
+
+/** Cover, topic and title: the "Keep reading" cards under an article. */
+const { locale, post, cover } = Astro.props;
+---
+
+<a href={paths.article(locale, post.slug)} lang={fallbackLang(post)} class="flex flex-col gap-2.5 pt-4">
+  <Cover image={cover} sizes="(min-width: 75rem) 360px, 100vw" class="aspect-[16/10]" />
+  <span class="text-[13px] text-ink-subtle">
+    {topicLabel(locale, post.topic)} · {minRead(locale, post.reading_minutes)}
+  </span>
+  <span class="font-display text-[22px] font-bold leading-[1.2] tracking-[-0.02em]">{post.title}</span>
+</a>

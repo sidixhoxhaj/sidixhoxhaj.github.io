@@ -8,10 +8,10 @@ import '@fontsource/jetbrains-mono/latin-500.css';
 import displayFont from '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2?url';
 import '../styles/global.css';
 import headScript from '../scripts/head.js?raw';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import Loader from '../components/Loader.astro';
-import { getSettings } from '../lib/content';
+import Footer from '../components/layout/Footer.astro';
+import Header from '../components/layout/Header.astro';
+import Loader from '../components/layout/Loader.astro';
+import { getSettings, hasArticles } from '../lib/content';
 import { env } from '../lib/env';
 import { absoluteUrl, alternates, DEFAULT_LOCALE, localePath, t, type Locale } from '../lib/i18n';
 import { metaDescription, pageTitle } from '../lib/seo';
@@ -22,7 +22,7 @@ interface Props {
   path: string;
   title?: string | undefined;
   description: string;
-  section?: 'home' | 'ai' | 'writing' | 'work' | 'about' | undefined;
+  section?: 'home' | 'ai' | 'writing' | 'work' | 'career' | undefined;
   /** Absolute URL of the Open Graph image. */
   ogImage?: string | undefined;
   ogType?: 'website' | 'article';
@@ -45,11 +45,11 @@ const {
   noindex = false,
 } = Astro.props;
 
-const settings = await getSettings();
+const [settings, showRss] = await Promise.all([getSettings(), hasArticles()]);
 const canonical = absoluteUrl(localePath(locale, path));
 const fullTitle = pageTitle(title);
 const desc = metaDescription(description);
-const ogLocales: Record<Locale, string> = { en: 'en_US', nl: 'nl_NL', sq: 'sq_AL' };
+const ogLocales: Record<Locale, string> = { en: 'en_US', nl: 'nl_NL', de: 'de_DE', it: 'it_IT' };
 ---
 
 <!doctype html>
@@ -67,7 +67,7 @@ const ogLocales: Record<Locale, string> = { en: 'en_US', nl: 'nl_NL', sq: 'sq_AL
     ))}
     <link rel="alternate" hreflang="x-default" href={absoluteUrl(localePath(DEFAULT_LOCALE, path))} />
     {markdownPath && <link rel="alternate" type="text/markdown" href={markdownPath} />}
-    <link rel="alternate" type="application/rss+xml" title="Sidi Xhoxhaj" href="/rss.xml" />
+    {showRss && <link rel="alternate" type="application/rss+xml" title="Sidi Xhoxhaj" href="/rss.xml" />}
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="theme-color" content="#F6F6F3" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)" />
@@ -104,7 +104,7 @@ const ogLocales: Record<Locale, string> = { en: 'en_US', nl: 'nl_NL', sq: 'sq_AL
       />
     )}
   </head>
-  <body>
+  <body class="flex min-h-dvh flex-col">
     <Loader />
     <a
       href="#main"
@@ -113,7 +113,7 @@ const ogLocales: Record<Locale, string> = { en: 'en_US', nl: 'nl_NL', sq: 'sq_AL
       {t(locale, 'a11y.skipToContent')}
     </a>
     <Header locale={locale} path={path} section={section} />
-    <main id="main">
+    <main id="main" class="flex-1">
       <slot />
     </main>
     <Footer locale={locale} social={settings.social} />

@@ -12,7 +12,7 @@ export default defineConfig({
   webServer: {
     // --ignore-lock keeps the server in the foreground so Playwright can manage it.
     command: 'pnpm exec astro preview --port 4322 --ignore-lock',
-    url: 'http://localhost:4322/en/',
+    url: 'http://localhost:4322/',
     reuseExistingServer: !process.env.CI,
   },
 });

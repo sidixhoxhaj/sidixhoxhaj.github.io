@@ -1,0 +1,25 @@
+---
+import type { HTMLTag } from 'astro/types';
+
+interface Props {
+  as?: HTMLTag;
+  lang?: string | undefined;
+  /** Where the thin rule sits: above each row, or below it. */
+  rule?: 'top' | 'bottom';
+}
+
+/** Two-column row: a label column (slot "aside") and the content (default slot). Stacks on small screens. */
+const { as: Tag = 'div', lang, rule = 'top' } = Astro.props;
+---
+
+<Tag
+  lang={lang}
+  class:list={['flex flex-wrap gap-x-16 gap-y-4 border-rule py-9', rule === 'top' ? 'border-t' : 'border-b']}
+>
+  <div class="flex flex-[1_1_260px] flex-col gap-1">
+    <slot name="aside" />
+  </div>
+  <div class="flex min-w-0 flex-[999_1_560px] flex-col gap-5">
+    <slot />
+  </div>
+</Tag>

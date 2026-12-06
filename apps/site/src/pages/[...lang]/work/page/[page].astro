@@ -1,0 +1,11 @@
+---
+import WorkListing from '../../../../components/listings/WorkListing.astro';
+import { localeFromParam } from '../../../../lib/i18n';
+import { laterPageParams, workPages } from '../../../../lib/listings';
+
+export async function getStaticPaths() {
+  return laterPageParams(await workPages());
+}
+---
+
+<WorkListing locale={localeFromParam(Astro.params.lang)} page={Number(Astro.params.page)} />

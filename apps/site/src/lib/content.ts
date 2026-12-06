@@ -22,7 +22,7 @@ import {
   type Redirect,
   type SkillOverride,
   type SocialLinks,
-  type WhatIDoItem,
+  type Tech,
 } from '@sx/shared';
 import { z } from 'zod';
 import { env } from './env';
@@ -50,11 +50,11 @@ export interface ExperienceView extends Localized {
   end_date: string | null;
   role: string;
   description: string;
+  stack: Tech[];
 }
 
 export interface SettingsView {
   social: SocialLinks;
-  stack: string[];
   photoPath: string | null;
   allowAiCrawlers: boolean;
   searchVerification: { google?: string | undefined; bing?: string | undefined };
@@ -64,10 +64,10 @@ export interface SettingsTextView {
   intro: string;
   now: string[];
   bio: string;
-  whatIDo: WhatIDoItem[];
   aiIntro: string;
   writingIntro: string;
   workIntro: string;
+  careerIntro: string;
   /** Fields that fell back to English. */
   fallbackFields: Set<string>;
 }
@@ -191,6 +191,19 @@ export async function getArticles(locale: Locale): Promise<ArticleView[]> {
   });
 }
 
+/**
+ * True when at least one article is published. While there are none, the site leaves out
+ * everything about Writing: the nav link, the Home section, the Writing page and the RSS links.
+ */
+export async function hasArticles(): Promise<boolean> {
+  return (await getArticles(DEFAULT_LOCALE)).length > 0;
+}
+
+/** True when at least one project is published. While there are none, Work is hidden the same way. */
+export async function hasProjects(): Promise<boolean> {
+  return (await getProjects(DEFAULT_LOCALE)).length > 0;
+}
+
 export async function getProjects(locale: Locale): Promise<ProjectView[]> {
   const { projects, projectTranslations } = await load();
   return projects.flatMap((project) => {
@@ -243,7 +256,6 @@ export async function getSettings(): Promise<SettingsView> {
   const { settings } = await load();
   return {
     social: settings.social_links,
-    stack: settings.stack,
     photoPath: settings.photo_path,
     allowAiCrawlers: settings.allow_ai_crawlers,
     searchVerification: settings.search_verification,
@@ -257,13 +269,15 @@ export async function getSettingsText(locale: Locale): Promise<SettingsTextView>
   const english = settingsTranslations.find((row) => row.locale === DEFAULT_LOCALE);
   const fallbackFields = new Set<string>();
 
-  function field(key: 'intro_md' | 'about_bio_md' | 'ai_intro' | 'writing_intro' | 'work_intro'): string {
+  function field(
+    key: 'intro_md' | 'about_bio_md' | 'ai_intro' | 'writing_intro' | 'work_intro' | 'career_intro',
+  ): string {
     const value = own?.[key] ?? '';
     if (value.trim() !== '') return value;
     if (locale !== DEFAULT_LOCALE && english?.[key]) fallbackFields.add(key);
     return english?.[key] ?? '';
   }
-  function list<K extends 'now_items' | 'what_i_do'>(key: K) {
+  function list(key: 'now_items') {
     const value = own?.[key];
     if (value && value.length > 0) return value;
     if (locale !== DEFAULT_LOCALE && english?.[key].length) fallbackFields.add(key);
@@ -276,8 +290,8 @@ export async function getSettingsText(locale: Locale): Promise<SettingsTextView>
     aiIntro: field('ai_intro'),
     writingIntro: field('writing_intro'),
     workIntro: field('work_intro'),
-    now: list('now_items') as string[],
-    whatIDo: list('what_i_do') as WhatIDoItem[],
+    careerIntro: field('career_intro'),
+    now: list('now_items'),
     fallbackFields,
   };
 }

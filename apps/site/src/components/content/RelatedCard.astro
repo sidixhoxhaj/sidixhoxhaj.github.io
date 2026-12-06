@@ -1,0 +1,18 @@
+---
+import Card from '../ui/Card.astro';
+
+interface Props {
+  href: string;
+  title: string;
+  text: string;
+  lang?: string | undefined;
+}
+
+/** Small linked card in a sidebar: title plus two lines of text. */
+const { href, title, text, lang } = Astro.props;
+---
+
+<Card href={href} lang={lang} padding="sm" class="gap-1.5">
+  <span class="font-display text-lg font-bold">{title}</span>
+  <span class="line-clamp-2 text-sm text-ink-muted">{text}</span>
+</Card>

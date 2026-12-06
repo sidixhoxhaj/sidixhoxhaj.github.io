@@ -1,4 +1,4 @@
-// The 404 page holds all three languages; show the one from the requested path.
+// The 404 page holds every language; show the one from the requested path (English has no prefix).
 (() => {
   const lang = location.pathname.split('/')[1];
   const block = document.querySelector(`[data-locale="${lang}"]`);

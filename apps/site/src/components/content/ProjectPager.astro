@@ -1,0 +1,44 @@
+---
+import type { ProjectView } from '../../lib/content';
+import { paths, t, type Locale } from '../../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  previous?: ProjectView | undefined;
+  next: ProjectView;
+}
+
+/** Previous / next project links at the bottom of a project page. */
+const { locale, previous, next } = Astro.props;
+---
+
+<nav
+  aria-label={t(locale, 'work.moreProjects')}
+  class="container-page grid grid-cols-[repeat(auto-fit,minmax(min(100%,360px),1fr))] gap-4 pb-24"
+>
+  {previous ? (
+    <a href={paths.project(locale, previous.slug)} class="flex items-center gap-5 border-t-2 border-ink py-7">
+      <span class="text-[28px]" aria-hidden="true">
+        ←
+      </span>
+      <span class="flex flex-col gap-1">
+        <span class="text-[13px] text-ink-subtle">{t(locale, 'work.previousProject')}</span>
+        <span class="font-display text-[28px] font-bold tracking-[-0.02em]">{previous.name}</span>
+      </span>
+    </a>
+  ) : (
+    <span />
+  )}
+  <a
+    href={paths.project(locale, next.slug)}
+    class="flex items-center justify-end gap-5 border-t-2 border-ink py-7 text-right"
+  >
+    <span class="flex flex-col gap-1">
+      <span class="text-[13px] text-ink-subtle">{t(locale, 'work.nextProject')}</span>
+      <span class="font-display text-[28px] font-bold tracking-[-0.02em]">{next.name}</span>
+    </span>
+    <span class="text-[28px]" aria-hidden="true">
+      →
+    </span>
+  </a>
+</nav>

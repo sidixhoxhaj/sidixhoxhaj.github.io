@@ -1,0 +1,31 @@
+---
+import TechStack from './TechStack.astro';
+import SplitRow from '../ui/SplitRow.astro';
+import type { ExperienceView } from '../../lib/content';
+import { fallbackLang, formatYear, t, type Locale } from '../../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  role: ExperienceView;
+}
+
+/** One job on the Career page: company, role and years; then what I did and the tools I used. */
+const { locale, role } = Astro.props;
+const from = formatYear(role.start_date, locale);
+const to = formatYear(role.end_date, locale);
+const years = from === to ? from : `${from} — ${to}`;
+---
+
+<SplitRow as="li" rule="bottom" lang={fallbackLang(role)}>
+  <h3 slot="aside" class="font-display text-2xl font-bold tracking-[-0.02em]">
+    {role.company}
+  </h3>
+  <p slot="aside" class="text-base text-ink-muted">
+    {role.role}
+  </p>
+  <p slot="aside" class="text-sm text-ink-subtle">
+    {years}
+  </p>
+  {role.description && <p class="text-[17px] leading-[1.7] text-ink-body">{role.description}</p>}
+  <TechStack stack={role.stack} label={t(locale, 'career.stack')} />
+</SplitRow>

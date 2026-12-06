@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parseFrontmatter } from '@astrojs/markdown-remark';
-import { skillFrontmatterSchema, type SkillType } from '@sx/shared';
+import { parseSimpleFrontmatter, skillFrontmatterSchema, type SkillType } from '@sx/shared';
 import { getSkillOverrides } from './content';
 import { env } from './env';
 
@@ -58,7 +58,7 @@ async function github<T>(path: string, accept = 'application/vnd.github+json'): 
 
 async function githubSource(repo: string): Promise<RepoSource> {
   const info = await github<{ default_branch: string; license: { spdx_id: string } | null }>(`/repos/${repo}`);
-  const branch = info.default_branch;
+  const branch = env.skillsRef ?? info.default_branch;
   const tree = await github<{ tree: { path: string; type: string }[] }>(
     `/repos/${repo}/git/trees/${branch}?recursive=1`,
   );
@@ -85,13 +85,13 @@ async function githubSource(repo: string): Promise<RepoSource> {
   };
 }
 
-/** Sample used by local builds while the skills repo is private or offline. Never deployed. */
+/** Test sample (SKILLS_FIXTURES=1), used by CI and the smoke tests. Never deployed. */
 async function fixtureSource(): Promise<RepoSource> {
   // Builds run from apps/site; import.meta.url points into dist/ once bundled.
-  const root = resolve(process.cwd(), 'fixtures/ai-lab') + '/';
+  const root = resolve(process.cwd(), 'tests/fixtures/ai-lab') + '/';
   const entries = await readdir(root, { recursive: true, withFileTypes: true });
   return {
-    label: 'fixtures/ai-lab (sample)',
+    label: 'tests/fixtures/ai-lab (test sample)',
     branch: 'main',
     license: 'MIT',
     files: entries
@@ -109,10 +109,26 @@ async function source(): Promise<RepoSource> {
   try {
     return await githubSource(env.skillsRepo);
   } catch (error) {
-    // Deploy builds must show the real repo, never the sample.
+    // Deploy builds must show the real repo; local builds go on without skills.
     if (process.env.CI) throw error;
-    console.warn(`[skills] ${(error as Error).message}. Using the local sample instead.`);
-    return fixtureSource();
+    console.warn(`[skills] ${(error as Error).message}. Building without AI Lab items.`);
+    return {
+      label: 'none',
+      branch: 'main',
+      license: undefined,
+      files: [],
+      updatedAt: () => Promise.resolve(undefined),
+    };
+  }
+}
+
+/** Frontmatter and body of a Markdown file: strict YAML first, then the forgiving `key: value` reading. */
+function readFrontmatter(markdown: string): { data: Record<string, unknown>; content: string } {
+  try {
+    const { frontmatter, content } = parseFrontmatter(markdown);
+    return { data: frontmatter, content };
+  } catch {
+    return parseSimpleFrontmatter(markdown);
   }
 }
 
@@ -167,13 +183,13 @@ export function getSkills(): Promise<SkillView[]> {
         const manifestFile = inFolder.find((file) => file.path === `${path}/${manifest}`);
         if (!manifestFile) continue;
         const sourceMd = await manifestFile.read();
-        const parsed = skillFrontmatterSchema.safeParse(parseFrontmatter(sourceMd).frontmatter);
+        const parsed = skillFrontmatterSchema.safeParse(readFrontmatter(sourceMd).data);
         if (!parsed.success || parsed.data.type !== type) {
           console.warn(`[skills] Skipping ${path}: frontmatter needs name, description and type: ${type}.`);
           continue;
         }
         const readme = type === 'mcp' ? sourceMd : await inFolder.find((f) => f.path === `${path}/README.md`)?.read();
-        const { aboutMd, prompts } = aboutFromReadme(parseFrontmatter(readme ?? '').content);
+        const { aboutMd, prompts } = aboutFromReadme(readFrontmatter(readme ?? '').content);
         const override = overrides.get(parsed.data.name);
         const base = repo.label.startsWith('github.com/')
           ? `https://${repo.label}`
@@ -222,10 +238,6 @@ export function installCommand(skill: Pick<SkillView, 'slug' | 'type'>): string 
     case 'mcp':
       return `npx -y @sidixhoxhaj/${skill.slug}`;
   }
-}
-
-export function installAllCommand(): string {
-  return `npx skills add ${env.skillsRepo}`;
 }
 
 export function mcpConfig(slug: string): string {

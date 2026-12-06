@@ -1,0 +1,33 @@
+---
+import DisplayTitle from './DisplayTitle.astro';
+import Fallback from './Fallback.astro';
+import type { Locale } from '../../lib/i18n';
+import { renderInline } from '../../lib/inline';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  /** Short text beside the title. Markdown: **bold** words get the lime highlight. */
+  intro?: string | undefined;
+  /** True when the intro is the English stand-in for this locale. */
+  fallback?: boolean;
+}
+
+/** Top of every section page (AI Lab, Writing, Work, Career): big title with the intro beside it. */
+const { locale, title, intro, fallback = false } = Astro.props;
+const html = intro ? await renderInline(intro, locale) : '';
+---
+
+<section class="container-page flex flex-wrap items-end gap-x-16 gap-y-6 pb-14 pt-16 sm:pt-22">
+  <DisplayTitle text={title} class="flex-[1_1_420px]" />
+  {intro && (
+    <div class="flex max-w-[480px] flex-[1_1_360px] flex-col gap-2">
+      <p
+        lang={fallback ? 'en' : undefined}
+        class="text-xl leading-[1.55] text-ink-body [&_strong]:highlight [&_strong]:font-semibold"
+        set:html={html}
+      />
+      <Fallback locale={locale} show={fallback} />
+    </div>
+  )}
+</section>

@@ -1,0 +1,26 @@
+---
+import type { HTMLTag } from 'astro/types';
+
+interface Props {
+  /** Makes the whole card a link. */
+  href?: string | undefined;
+  as?: HTMLTag;
+  padding?: 'sm' | 'md' | 'lg';
+  lang?: string | undefined;
+  class?: string;
+}
+
+const paddings = { sm: 'p-[18px]', md: 'p-6', lg: 'p-7' } as const;
+
+/** Bordered surface used for skills, features and related items. */
+const { href, as = 'div', padding = 'md', lang, class: className } = Astro.props;
+const Tag = href ? 'a' : as;
+---
+
+<Tag
+  href={href}
+  lang={lang}
+  class:list={['flex min-w-0 flex-col rounded-card border border-card-border bg-surface', paddings[padding], className]}
+>
+  <slot />
+</Tag>

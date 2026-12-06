@@ -1,0 +1,64 @@
+---
+import { pageLinks } from '@sx/shared';
+import { t, type Locale } from '../../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  current: number;
+  total: number;
+  /** Link of a page number. */
+  href: (page: number) => string;
+}
+
+/**
+ * ← Previous · 1 2 3 · Next → under a list; on phones the numbers sit on their own row above.
+ * Renders nothing when everything fits on one page.
+ */
+const { locale, current, total, href } = Astro.props;
+const links = pageLinks(current, total);
+const pageLabel = (page: number) => t(locale, 'pagination.page', { page: String(page) });
+---
+
+{total > 1 && (
+  <nav
+    aria-label={t(locale, 'pagination.label')}
+    class="mt-10 grid grid-cols-2 items-center gap-y-3 border-t border-rule pt-8 text-[15px] font-semibold sm:flex sm:justify-between"
+  >
+    <span class="min-w-24">
+      {current > 1 && (
+        <a href={href(current - 1)} rel="prev" class="link-draw inline-flex min-h-11 items-center gap-1.5">
+          <span aria-hidden="true">←</span>
+          <span class="link-text">{t(locale, 'pagination.previous')}</span>
+        </a>
+      )}
+    </span>
+    <ol class="order-first col-span-2 flex flex-wrap items-center justify-center gap-1 sm:order-none">
+      {links.map((link) =>
+        link === 'gap' ? (
+          <li aria-hidden="true" class="px-1 text-ink-subtle">
+            …
+          </li>
+        ) : (
+          <li>
+            <a
+              href={href(link)}
+              aria-label={pageLabel(link)}
+              aria-current={link === current ? 'page' : undefined}
+              class="inline-flex size-11 items-center justify-center rounded-pill text-ink-muted hover:text-ink aria-[current]:bg-ink aria-[current]:text-bg"
+            >
+              {link}
+            </a>
+          </li>
+        ),
+      )}
+    </ol>
+    <span class="flex min-w-24 justify-end">
+      {current < total && (
+        <a href={href(current + 1)} rel="next" class="link-draw inline-flex min-h-11 items-center gap-1.5">
+          <span class="link-text">{t(locale, 'pagination.next')}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      )}
+    </span>
+  </nav>
+)}

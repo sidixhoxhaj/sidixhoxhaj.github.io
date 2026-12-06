@@ -1,0 +1,16 @@
+---
+import AiListing from '../../../../../components/listings/AiListing.astro';
+import { localeFromParam } from '../../../../../lib/i18n';
+import { aiPages, aiTypes, filteredPageParams, pageFromParam, type SkillType } from '../../../../../lib/listings';
+
+/** /ai/type/agent/ and its later pages. */
+export async function getStaticPaths() {
+  return filteredPageParams('type', await aiTypes(), aiPages);
+}
+---
+
+<AiListing
+  locale={localeFromParam(Astro.params.lang)}
+  type={Astro.params.type as SkillType}
+  page={pageFromParam(Astro.params.page)}
+/>

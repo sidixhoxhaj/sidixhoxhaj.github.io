@@ -1,71 +1,12 @@
 ---
-import Cover from '../../../components/Cover.astro';
-import Fallback from '../../../components/Fallback.astro';
-import Base from '../../../layouts/Base.astro';
-import { getImage, getProjects, getSettingsText } from '../../../lib/content';
-import { LOCALES, localePath, t, type Locale } from '../../../lib/i18n';
-import { breadcrumbs } from '../../../lib/seo';
+import WorkListing from '../../../components/listings/WorkListing.astro';
+import { hasProjects } from '../../../lib/content';
+import { LOCALES, langParam, localeFromParam } from '../../../lib/i18n';
 
-export function getStaticPaths() {
-  return LOCALES.map((lang) => ({ params: { lang } }));
+/** No Work page at all until a project is published. */
+export async function getStaticPaths() {
+  return (await hasProjects()) ? LOCALES.map((lang) => ({ params: { lang: langParam(lang) } })) : [];
 }
-
-const locale = Astro.params.lang as Locale;
-const [text, projects] = await Promise.all([getSettingsText(locale), getProjects(locale)]);
-const covers = await Promise.all(projects.map((project) => getImage(project.cover_path, locale)));
 ---
 
-<Base
-  locale={locale}
-  path="/work/"
-  title={t(locale, 'nav.work')}
-  description={t(locale, 'meta.workDescription')}
-  section="work"
-  jsonLd={[breadcrumbs(locale, [{ name: t(locale, 'nav.work'), path: '/work/' }])]}
->
-  <section class="container-page flex flex-wrap items-end gap-x-16 gap-y-6 pb-14 pt-16 sm:pt-22">
-    <h1 class="display flex-[1_1_420px] text-display">
-      {t(locale, 'nav.work')}
-      <span class="text-accent-ink">.</span>
-    </h1>
-    <div class="flex max-w-[480px] flex-[1_1_360px] flex-col gap-2">
-      <p class="text-xl leading-[1.55] text-ink-body">{text.workIntro}</p>
-      <Fallback locale={locale} show={text.fallbackFields.has('work_intro')} />
-    </div>
-  </section>
-
-  <section class="container-page pb-24">
-    <h2 class="eyebrow border-t-2 border-ink pt-5">{t(locale, 'work.projects')}</h2>
-    <ul>
-      {projects.map((project, i) => (
-        <li class="border-b border-rule">
-          <a
-            href={localePath(locale, `/work/${project.slug}/`)}
-            lang={project.fallback ? project.lang : undefined}
-            class="flex flex-wrap items-stretch gap-x-12 gap-y-6 py-9"
-          >
-            {covers[i] && (
-              <div class="flex-[0_1_380px]">
-                <Cover
-                  image={covers[i]}
-                  sizes="(min-width: 50rem) 380px, 100vw"
-                  priority={i === 0}
-                  class="h-full min-h-[220px]"
-                />
-              </div>
-            )}
-            <span class="flex min-w-0 flex-[1_1_380px] flex-col justify-center gap-3">
-              <span class="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-subtle">
-                {t(locale, `kinds.${project.kind}`)}
-              </span>
-              <span class="font-display text-[40px] font-bold leading-none tracking-[-0.03em]">{project.name}</span>
-              <span class="text-[17px] leading-relaxed text-ink-muted">{project.tagline}</span>
-              {project.stack.length > 0 && <span class="text-sm text-ink-subtle">{project.stack.join(' · ')}</span>}
-              <span class="mt-1 text-[15px] font-semibold">{t(locale, 'work.viewProject')}</span>
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
-</Base>
+<WorkListing locale={localeFromParam(Astro.params.lang)} page={1} />

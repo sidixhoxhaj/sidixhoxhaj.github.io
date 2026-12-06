@@ -21,25 +21,33 @@ export async function llmsIndex(): Promise<string> {
     '',
     text.intro.replace(/\*/g, ''),
     '',
-    'The site is also available in Dutch (/nl/) and Albanian (/sq/).',
+    'The site is also available in Dutch (/nl/), German (/de/) and Italian (/it/).',
     '',
-    '## Writing',
-    '',
-    ...articles.map((post) => `- [${post.title}](${url(`/writing/${post.slug}.md`)}): ${post.summary}`),
-    '',
+    ...(articles.length > 0
+      ? [
+          '## Writing',
+          '',
+          ...articles.map((post) => `- [${post.title}](${url(`/writing/${post.slug}.md`)}): ${post.summary}`),
+          '',
+        ]
+      : []),
     '## AI skills, agents and MCP servers',
     '',
     ...skills.map((skill) => `- [${skill.slug}](${url(`/ai/${skill.slug}.md`)}): ${skill.description}`),
     '',
-    '## Work',
-    '',
-    ...projects.map(
-      (project) => `- [${project.name}](${url(`/work/${project.slug}/`)}): ${project.tagline.replace(/\*/g, '')}`,
-    ),
-    '',
+    ...(projects.length > 0
+      ? [
+          '## Work',
+          '',
+          ...projects.map(
+            (project) => `- [${project.name}](${url(`/work/${project.slug}/`)}): ${project.tagline.replace(/\*/g, '')}`,
+          ),
+          '',
+        ]
+      : []),
     '## Optional',
     '',
-    `- [About](${url('/about/')})`,
+    `- [Career](${url('/career/')})`,
     `- [Everything in one file](${absoluteUrl('/llms-full.txt')})`,
     '',
   ].join('\n');

@@ -1,0 +1,34 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageInfo } from '../../lib/content';
+import { formatDate, minRead, type Locale } from '../../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  photo?: ImageInfo | undefined;
+  publishedAt: string;
+  readingMinutes: number;
+}
+
+/** Author photo, name, date and reading time under an article title. */
+const { locale, photo, publishedAt, readingMinutes } = Astro.props;
+---
+
+<div class="flex items-center gap-3.5">
+  {photo && (
+    <Image
+      src={photo.src}
+      inferSize={false}
+      width={96}
+      height={Math.round((96 * photo.height) / photo.width)}
+      alt=""
+      class="size-12 object-contain"
+    />
+  )}
+  <span class="flex flex-col gap-0.5">
+    <span class="text-[15px] font-semibold">Sidi Xhoxhaj</span>
+    <span class="text-sm text-ink-subtle">
+      <time datetime={publishedAt}>{formatDate(locale, publishedAt)}</time> · {minRead(locale, readingMinutes)}
+    </span>
+  </span>
+</div>

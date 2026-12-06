@@ -1,26 +1,33 @@
 ---
 import { getImage as optimize } from 'astro:assets';
-import Fallback from '../../../components/Fallback.astro';
+import ProjectPager from '../../../components/content/ProjectPager.astro';
+import BackLink from '../../../components/ui/BackLink.astro';
+import ButtonLink from '../../../components/ui/ButtonLink.astro';
+import Card from '../../../components/ui/Card.astro';
+import DisplayTitle from '../../../components/ui/DisplayTitle.astro';
+import Fallback from '../../../components/ui/Fallback.astro';
+import SectionLabel from '../../../components/ui/SectionLabel.astro';
+import SplitRow from '../../../components/ui/SplitRow.astro';
 import Slider from '../../../components/islands/Slider';
 import Base from '../../../layouts/Base.astro';
 import { getImage, getProjects } from '../../../lib/content';
-import { absoluteUrl, LOCALES, localePath, t, type Locale } from '../../../lib/i18n';
+import { absoluteUrl, fallbackLang, LOCALES, paths, t, langParam, localeFromParam } from '../../../lib/i18n';
 import { renderInline } from '../../../lib/inline';
 import { breadcrumbs, creativeWork } from '../../../lib/seo';
 
 export async function getStaticPaths() {
   const perLocale = await Promise.all(LOCALES.map(async (lang) => ({ lang, projects: await getProjects(lang) })));
   return perLocale.flatMap(({ lang, projects }) =>
-    projects.map((project) => ({ params: { lang, slug: project.slug } })),
+    projects.map((project) => ({ params: { lang: langParam(lang), slug: project.slug } })),
   );
 }
 
-const locale = Astro.params.lang as Locale;
+const locale = localeFromParam(Astro.params.lang);
 const projects = await getProjects(locale);
 const index = projects.findIndex((item) => item.slug === Astro.params.slug);
 const project = projects[index];
 if (!project) throw new Error(`Unknown project: ${Astro.params.slug ?? ''}`);
-const textLang = project.fallback ? project.lang : undefined;
+const textLang = fallbackLang(project);
 const path = `/work/${project.slug}/`;
 const tagline = await renderInline(project.tagline, project.lang);
 const cover = await getImage(project.cover_path, locale);
@@ -48,13 +55,9 @@ const sections = [
 const previous = projects.length > 2 ? projects[(index - 1 + projects.length) % projects.length] : undefined;
 const next = projects.length > 1 ? projects[(index + 1) % projects.length] : undefined;
 const links = [
-  project.app_store_url && { href: project.app_store_url, label: t(locale, 'work.appStore'), solid: true },
-  project.github_url && { href: project.github_url, label: t(locale, 'work.github'), solid: !project.app_store_url },
-  project.live_url && {
-    href: project.live_url,
-    label: t(locale, 'work.liveSite'),
-    solid: !project.app_store_url && !project.github_url,
-  },
+  project.app_store_url && { href: project.app_store_url, label: t(locale, 'work.appStore') },
+  project.github_url && { href: project.github_url, label: t(locale, 'work.github') },
+  project.live_url && { href: project.live_url, label: t(locale, 'work.liveSite') },
 ].filter((link) => !!link);
 ---
 
@@ -81,31 +84,19 @@ const links = [
 >
   <section class="container-page flex flex-col gap-6 pb-10 pt-14">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <a href={localePath(locale, '/work/')} class="py-2.5 text-[15px] font-medium text-ink-muted">
-        {t(locale, 'work.backToAll')}
-      </a>
+      <BackLink href={paths.work(locale)} label={t(locale, 'work.backToAll')} />
       {links.length > 0 && (
-        <div class="flex flex-wrap gap-2.5">
+        <div class="flex flex-wrap gap-x-6">
           {links.map((link) => (
-            <a
-              href={link.href}
-              rel="noopener"
-              class:list={[
-                'rounded-full px-[18px] py-3 text-sm font-semibold',
-                link.solid ? 'bg-ink text-bg' : 'border border-ink',
-              ]}
-            >
+            <ButtonLink href={link.href} variant="link" external>
               {link.label}
-            </a>
+            </ButtonLink>
           ))}
         </div>
       )}
     </div>
     <span class="eyebrow text-ink-subtle">{t(locale, `kinds.${project.kind}`)}</span>
-    <h1 class="display text-display">
-      {project.name}
-      <span class="text-accent-ink">.</span>
-    </h1>
+    <DisplayTitle text={project.name} />
     <p
       lang={textLang}
       class="max-w-[720px] text-[22px] leading-[1.55] text-ink-body [&_em]:highlight [&_em]:not-italic"
@@ -132,61 +123,29 @@ const links = [
   {sections.length > 0 && (
     <section class="container-page" lang={textLang}>
       {sections.map((s) => (
-        <article class="flex flex-wrap gap-x-16 gap-y-4 border-t border-rule py-10">
-          <h2 class="flex-[1_1_240px] font-display text-[30px] font-bold tracking-[-0.02em]">{s.title}</h2>
-          <p class="min-w-0 flex-[999_1_560px] whitespace-pre-line text-lg leading-[1.7] text-ink-body">{s.body}</p>
-        </article>
+        <SplitRow as="article">
+          <h2 slot="aside" class="heading-block">
+            {s.title}
+          </h2>
+          <p class="whitespace-pre-line text-lg leading-[1.7] text-ink-body">{s.body}</p>
+        </SplitRow>
       ))}
     </section>
   )}
 
   {project.features.length > 0 && (
     <section class="container-page flex flex-col gap-6 pb-16 pt-10">
-      <h2 class="eyebrow border-t-2 border-ink pt-5">{t(locale, 'work.keyFeatures')}</h2>
+      <SectionLabel>{t(locale, 'work.keyFeatures')}</SectionLabel>
       <ul lang={textLang} class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,440px),1fr))] gap-4">
         {project.features.map((feature) => (
-          <li class="flex flex-col gap-2 rounded-card border border-card-border bg-surface p-6">
+          <Card as="li" class="gap-2">
             <span class="font-display text-xl font-bold">{feature.title}</span>
             <span class="text-base leading-relaxed text-ink-muted">{feature.description}</span>
-          </li>
+          </Card>
         ))}
       </ul>
     </section>
   )}
 
-  {next && (
-    <nav
-      aria-label={t(locale, 'work.moreProjects')}
-      class="container-page grid grid-cols-[repeat(auto-fit,minmax(min(100%,360px),1fr))] gap-4 pb-24"
-    >
-      {previous ? (
-        <a
-          href={localePath(locale, `/work/${previous.slug}/`)}
-          class="flex items-center gap-5 border-t-2 border-ink py-7"
-        >
-          <span class="text-[28px]" aria-hidden="true">
-            ←
-          </span>
-          <span class="flex flex-col gap-1">
-            <span class="text-[13px] text-ink-subtle">{t(locale, 'work.previousProject')}</span>
-            <span class="font-display text-[28px] font-bold tracking-[-0.02em]">{previous.name}</span>
-          </span>
-        </a>
-      ) : (
-        <span />
-      )}
-      <a
-        href={localePath(locale, `/work/${next.slug}/`)}
-        class="flex items-center justify-end gap-5 border-t-2 border-ink py-7 text-right"
-      >
-        <span class="flex flex-col gap-1">
-          <span class="text-[13px] text-ink-subtle">{t(locale, 'work.nextProject')}</span>
-          <span class="font-display text-[28px] font-bold tracking-[-0.02em]">{next.name}</span>
-        </span>
-        <span class="text-[28px]" aria-hidden="true">
-          →
-        </span>
-      </a>
-    </nav>
-  )}
+  {next && <ProjectPager locale={locale} previous={previous} next={next} />}
 </Base>

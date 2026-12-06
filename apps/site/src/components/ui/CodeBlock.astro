@@ -1,0 +1,14 @@
+---
+interface Props {
+  code: string;
+  lang?: string | undefined;
+}
+
+/** Dark multi-line code panel (MCP config, file tree). */
+const { code, lang } = Astro.props;
+---
+
+<pre
+  lang={lang}
+  class="overflow-x-auto whitespace-pre rounded-card bg-code px-6 py-5 font-mono text-sm leading-[1.8] text-code-ink"
+>{code}</pre>

@@ -1,11 +1,12 @@
 ---
-import { t, type Locale } from '../lib/i18n';
+import { t, type Locale } from '../../lib/i18n';
 
 interface Props {
   locale: Locale;
   show: boolean;
 }
 
+/** "Not translated yet" note under text that fell back to English. */
 const { locale, show } = Astro.props;
 ---
 

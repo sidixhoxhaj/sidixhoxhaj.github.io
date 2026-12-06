@@ -11,6 +11,11 @@
 }
 
 @layer base {
+  /* Tailwind v4 leaves buttons on the default arrow; show the hand like links do. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
   html {
     -webkit-text-size-adjust: 100%;
   }
@@ -37,6 +42,7 @@
 
 @utility container-page {
   margin-inline: auto;
+  width: 100%;
   max-width: var(--container-content);
   padding-inline: 1.25rem;
   @media (width >= 40rem) {
@@ -234,5 +240,245 @@
   to {
     opacity: 0;
     visibility: hidden;
+  }
+}
+
+/* Tech icons (src/icons/tech): cut-outs take the page colour, secondary shapes a lighter tone. */
+.tech-icon .tech-cut {
+  fill: var(--color-bg);
+}
+.tech-icon .tech-tone {
+  fill: currentColor;
+  opacity: 0.45;
+}
+
+/* Section and block headings shared by every page. */
+@utility heading-section {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+@utility heading-block {
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+@utility kicker {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-subtle);
+}
+
+/*
+ * Link whose lime underline draws in from the left on hover or focus, while an arrow slides in.
+ * Markup: <a class="link-draw"><span class="link-text">Label</span><span class="link-arrow">↗</span></a>.
+ * Inside a sentence, add `link-arrow-inline` to the arrow. For an arrow that always shows, use
+ * <span class="link-arrow-loop"><span>↗</span></span> instead.
+ * The underline sits on the text, so padding on the link (for touch targets) does not move it.
+ */
+@utility link-draw {
+  /* Dark green on the light page, lime in dark mode; the footer sets lime (see Footer.astro). */
+  --link-accent: var(--color-accent-ink);
+
+  & .link-text {
+    background-image: linear-gradient(var(--link-accent), var(--link-accent));
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0% 2px;
+    padding-bottom: 4px;
+    transition: background-size 300ms ease;
+  }
+
+  & .link-arrow {
+    display: inline-block;
+    margin-left: 0.25em;
+    opacity: 0;
+    transform: translate(-6px, 4px);
+    transition:
+      opacity 200ms ease,
+      transform 300ms ease;
+  }
+
+  &:hover .link-text,
+  &:focus-visible .link-text {
+    background-size: 100% 2px;
+  }
+
+  &:hover .link-arrow,
+  &:focus-visible .link-arrow {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Inside running text: the arrow takes no space until it appears, so words don't sit apart. */
+  & .link-arrow-inline {
+    width: 0;
+    margin-left: 0;
+    overflow: hidden;
+    vertical-align: -0.3em;
+    font-size: 0.7em;
+    transition:
+      width 300ms ease,
+      opacity 200ms ease,
+      transform 300ms ease;
+  }
+
+  &:hover .link-arrow-inline,
+  &:focus-visible .link-arrow-inline {
+    width: 1.25em;
+  }
+
+  /*
+   * Always-visible arrow: on hover it leaves to the top right and comes back in the accent colour from the bottom left.
+   */
+  & .link-arrow-loop {
+    display: inline-block;
+    margin-left: 0.25em;
+    overflow: hidden;
+    vertical-align: bottom;
+  }
+
+  & .link-arrow-loop > span {
+    display: inline-block;
+  }
+
+  &:hover .link-arrow-loop > span,
+  &:focus-visible .link-arrow-loop > span {
+    animation: link-arrow-loop 500ms ease-in-out forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & .link-text,
+    & .link-arrow,
+    & .link-arrow-inline {
+      transition: none;
+    }
+    &:hover .link-arrow-loop > span,
+    &:focus-visible .link-arrow-loop > span {
+      animation: none;
+      color: var(--link-accent);
+    }
+  }
+}
+
+@keyframes link-arrow-loop {
+  0% {
+    transform: none;
+  }
+  45% {
+    transform: translate(110%, -110%);
+  }
+  46% {
+    transform: translate(-110%, 110%);
+    color: var(--link-accent);
+  }
+  100% {
+    transform: none;
+    color: var(--link-accent);
+  }
+}
+
+/* Copy-link button: the button gives a small press, the check mark pops in and draws itself. */
+.copy-pill[data-copied] {
+  animation: copy-press 300ms ease-out;
+}
+
+.copy-pill[data-copied] .copy-pill-icon {
+  animation: copy-pop 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.copy-pill[data-copied] .copy-pill-icon path {
+  stroke-dasharray: 24;
+  animation: copy-draw 350ms ease-out 100ms both;
+}
+
+@keyframes copy-press {
+  40% {
+    transform: scale(0.94);
+  }
+}
+
+@keyframes copy-pop {
+  from {
+    transform: scale(0.4) rotate(-20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes copy-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy-pill[data-copied],
+  .copy-pill[data-copied] .copy-pill-icon,
+  .copy-pill[data-copied] .copy-pill-icon path {
+    animation: none;
+  }
+}
+
+/*
+ * Phone menu open: hide the page under it. iOS Safari shows page content behind its floating
+ * toolbar even under a full-screen fixed panel, so only the plain background may be left there.
+ */
+html.menu-open body {
+  background: var(--color-bg);
+}
+
+html.menu-open main,
+html.menu-open footer {
+  visibility: hidden;
+}
+
+/* Phone menu: the panel fades in and its links rise in one after another. */
+.mobile-menu {
+  animation: mobile-menu-in 200ms ease-out;
+}
+
+.mobile-menu-item {
+  animation: mobile-menu-item-in 350ms ease-out both;
+}
+
+.mobile-menu-item:nth-child(2) {
+  animation-delay: 40ms;
+}
+.mobile-menu-item:nth-child(3) {
+  animation-delay: 80ms;
+}
+.mobile-menu-item:nth-child(4) {
+  animation-delay: 120ms;
+}
+.mobile-menu-item:nth-child(5) {
+  animation-delay: 160ms;
+}
+
+@keyframes mobile-menu-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes mobile-menu-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu,
+  .mobile-menu-item {
+    animation: none;
   }
 }

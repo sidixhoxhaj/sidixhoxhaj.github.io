@@ -1,0 +1,46 @@
+---
+interface Props {
+  href: string;
+  /**
+   * `link`: plain text with an arrow, no border or background. On hover a lime underline draws in
+   * and the arrow loops out and back (the `link-draw` utility, same as the footer links).
+   */
+  variant?: 'solid' | 'outline' | 'link';
+  size?: 'md' | 'lg';
+  /** Opens another site: adds rel="noopener". */
+  external?: boolean;
+  class?: string;
+}
+
+/** A link styled as a button. Pills for actions in page headers; `lg` sits next to the install command. */
+const { href, variant = 'outline', size = 'md', external = false, class: className } = Astro.props;
+---
+
+<a
+  href={href}
+  rel={external ? 'noopener' : undefined}
+  class:list={[
+    'inline-flex items-center font-semibold',
+    variant === 'link'
+      ? 'link-draw min-h-11 text-[15px]'
+      : size === 'md'
+        ? 'gap-2 rounded-pill px-[18px] py-3 text-sm'
+        : 'min-h-13 gap-2 rounded-button px-[18px] text-[15px]',
+    variant === 'solid' && 'bg-ink text-bg',
+    variant === 'outline' && 'border border-ink',
+    className,
+  ]}
+>
+  {variant === 'link' ? (
+    <>
+      <span class="link-text">
+        <slot />
+      </span>
+      <span aria-hidden="true" class="link-arrow-loop">
+        <span>↗</span>
+      </span>
+    </>
+  ) : (
+    <slot />
+  )}
+</a>

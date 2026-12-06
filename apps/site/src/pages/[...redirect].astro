@@ -1,20 +1,27 @@
 ---
-import { getRedirects } from '../../lib/content';
-import { absoluteUrl, LOCALES, localePath, type Locale } from '../../lib/i18n';
+import { getRedirects } from '../lib/content';
+import { absoluteUrl, DEFAULT_LOCALE, LOCALES, localePath, type Locale } from '../lib/i18n';
 
-/** Old slugs keep working: one small page per locale that forwards to the new address. */
+/**
+ * Small pages that forward to a new address: old slugs (one page per locale), and /en/, the
+ * old home of the English site, which now lives at the root.
+ */
 export async function getStaticPaths() {
   const redirects = await getRedirects();
-  return LOCALES.flatMap((lang) =>
-    redirects.map((row) => ({
-      params: { lang, redirect: row.from_path.replace(/^\/|\/$/g, '') },
-      props: { to: row.to_path },
-    })),
-  );
+  const strip = (path: string) => path.replace(/^\/|\/$/g, '');
+  return [
+    { params: { redirect: DEFAULT_LOCALE }, props: { locale: DEFAULT_LOCALE, to: '/' } },
+    ...LOCALES.flatMap((locale) =>
+      redirects.map((row) => ({
+        params: { redirect: strip(localePath(locale, row.from_path)) },
+        props: { locale, to: row.to_path },
+      })),
+    ),
+  ];
 }
 
-const locale = Astro.params.lang as Locale;
-const target = localePath(locale, Astro.props.to as string);
+const { locale, to } = Astro.props as { locale: Locale; to: string };
+const target = localePath(locale, to);
 ---
 
 <!doctype html>

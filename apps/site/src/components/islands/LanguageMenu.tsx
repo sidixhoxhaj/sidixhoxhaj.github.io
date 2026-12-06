@@ -12,7 +12,7 @@ interface Props {
   options: Option[];
 }
 
-/** Dropdown at the end of the main menu; links to the same page in each language. */
+/** Globe dropdown at the right end of the header; links to the same page in each language. */
 export default function LanguageMenu({ label, options }: Props) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -39,7 +39,7 @@ export default function LanguageMenu({ label, options }: Props) {
   }, [open]);
 
   return (
-    <div ref={root} className="relative ml-2">
+    <div ref={root} className="relative -mr-3">
       <button
         type="button"
         aria-label={label}
@@ -48,8 +48,22 @@ export default function LanguageMenu({ label, options }: Props) {
         onClick={() => {
           setOpen((value) => !value);
         }}
-        className="flex h-11 items-center gap-1.5 rounded-pill border border-rule px-3 text-[13px] font-semibold uppercase"
+        className="flex h-11 items-center gap-1.5 rounded-pill px-3 text-[13px] font-semibold uppercase text-ink-muted hover:text-ink"
       >
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+        </svg>
         {current?.code}
         <svg
           aria-hidden="true"
@@ -68,7 +82,7 @@ export default function LanguageMenu({ label, options }: Props) {
       <ul
         id={menuId}
         hidden={!open}
-        className="absolute right-0 z-20 mt-2 min-w-40 rounded-card border border-card-border bg-surface py-1 shadow-lg"
+        className="absolute right-3 z-20 mt-2 min-w-40 rounded-card border border-card-border bg-surface py-1 shadow-lg"
       >
         {options.map((option) => (
           <li key={option.code}>

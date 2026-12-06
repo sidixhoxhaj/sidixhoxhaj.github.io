@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && pagefind --site dist",
+    "build": "astro build",
     "test:e2e": "playwright test",
     "preview": "astro preview",
     "typecheck": "astro check"
@@ -16,7 +16,6 @@
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "pagefind": "^1.6.0",
     "tailwindcss": "^4.3.5",
     "typescript": "6.0.3"
   },

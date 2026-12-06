@@ -11,7 +11,7 @@ export function person(social: SocialLinks, photo?: string): JsonLd {
     '@type': 'Person',
     '@id': PERSON_ID,
     name: 'Sidi Xhoxhaj',
-    url: absoluteUrl('/en/'),
+    url: absoluteUrl('/'),
     jobTitle: 'Frontend Engineer',
     address: { '@type': 'PostalAddress', addressLocality: 'Haarlem', addressCountry: 'NL' },
     sameAs: Object.values(social).filter(Boolean),
@@ -55,7 +55,7 @@ export function article(input: {
     wordCount: input.wordCount,
     url: absoluteUrl(localePath(input.locale, input.path)),
     mainEntityOfPage: absoluteUrl(localePath(input.locale, input.path)),
-    author: { '@type': 'Person', '@id': PERSON_ID, name: 'Sidi Xhoxhaj', url: absoluteUrl('/en/about/') },
+    author: { '@type': 'Person', '@id': PERSON_ID, name: 'Sidi Xhoxhaj', url: absoluteUrl('/career/') },
   };
 }
 

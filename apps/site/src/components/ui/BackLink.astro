@@ -1,0 +1,13 @@
+---
+interface Props {
+  href: string;
+  label: string;
+}
+
+/** "← All writing" style link at the top of a detail page. */
+const { href, label } = Astro.props;
+---
+
+<a href={href} class="self-start py-2.5 text-[15px] font-medium text-ink-muted hover:text-ink">
+  {label}
+</a>

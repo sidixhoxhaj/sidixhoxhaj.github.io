@@ -1,0 +1,18 @@
+---
+import type { HTMLTag } from 'astro/types';
+
+interface Props {
+  text: string;
+  as?: HTMLTag;
+  size?: 'lg' | 'md';
+  lang?: string | undefined;
+  class?: string;
+}
+
+const { text, as: Tag = 'h1', size = 'lg', lang, class: className } = Astro.props;
+---
+
+<Tag lang={lang} class:list={['display', size === 'lg' ? 'text-display' : 'text-display-sm', className]}>
+  {text}
+  <span class="text-accent-ink">.</span>
+</Tag>

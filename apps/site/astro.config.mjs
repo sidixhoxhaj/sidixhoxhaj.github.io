@@ -39,9 +39,10 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   i18n: {
-    locales: ['en', 'nl', 'sq'],
+    locales: ['en', 'nl', 'de', 'it'],
     defaultLocale: 'en',
-    routing: { prefixDefaultLocale: true, redirectToDefaultLocale: false },
+    // English sits at the root (/writing/); the other languages get a prefix (/nl/writing/).
+    routing: { prefixDefaultLocale: false },
   },
   // Articles are rendered by src/lib/markdown.ts; Shiki's inline styles would break the CSP.
   markdown: { syntaxHighlight: false },
@@ -69,8 +70,8 @@ export default defineConfig({
         "object-src 'none'",
       ],
       scriptDirective: {
-        // Pagefind runs WebAssembly; the Cloudflare beacon is the only third-party script.
-        resources: ["'self'", "'wasm-unsafe-eval'", 'https://static.cloudflareinsights.com'],
+        // The Cloudflare beacon is the only third-party script.
+        resources: ["'self'", 'https://static.cloudflareinsights.com'],
         hashes: inlineScriptHashes,
       },
     },
@@ -79,10 +80,13 @@ export default defineConfig({
     react(),
     sitemap({
       filter: (page) => {
-        const path = new URL(page).pathname.replace(/^\/(en|nl|sq)\//, '/');
+        const { pathname } = new URL(page);
+        // /en/ only forwards to the root, where English now lives.
+        if (pathname === '/en/') return false;
+        const path = pathname.replace(/^\/(nl|de|it)\//, '/');
         return !/\/404\/?$/.test(page) && !redirects.includes(path);
       },
-      i18n: { defaultLocale: 'en', locales: { en: 'en', nl: 'nl', sq: 'sq' } },
+      i18n: { defaultLocale: 'en', locales: { en: 'en', nl: 'nl', de: 'de', it: 'it' } },
     }),
   ],
   vite: {

@@ -1,0 +1,26 @@
+---
+interface Props {
+  /** Accessible name of the group, e.g. "Filter by topic". */
+  label: string;
+  items: { label: string; href: string; current: boolean }[];
+}
+
+/** A row of pill links that switch between filtered versions of a list (each has its own page). */
+const { label, items } = Astro.props;
+---
+
+<nav aria-label={label}>
+  <ul class="flex flex-wrap gap-1.5">
+    {items.map((item) => (
+      <li>
+        <a
+          href={item.href}
+          aria-current={item.current ? 'page' : undefined}
+          class="relative inline-flex h-9 items-center rounded-pill border border-rule px-3.5 text-[13px] font-semibold after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] hover:border-ink aria-[current]:border-ink aria-[current]:bg-ink aria-[current]:text-bg"
+        >
+          {item.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>

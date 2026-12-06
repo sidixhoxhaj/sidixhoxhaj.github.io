@@ -1,5 +1,6 @@
 ---
-import { t, type Locale } from '../lib/i18n';
+import { hasArticles } from '../../lib/content';
+import { t, type Locale } from '../../lib/i18n';
 import type { SocialLinks } from '@sx/shared';
 
 interface Props {
@@ -8,6 +9,12 @@ interface Props {
 }
 
 const { locale, social } = Astro.props;
+const showRss = await hasArticles();
+/** The headline invites people to say hi on LinkedIn or X, whichever links are set. */
+const ctaLinks = [
+  { label: 'LinkedIn', href: social.linkedin },
+  { label: 'X', href: social.x },
+].filter((link): link is { label: string; href: string } => Boolean(link.href));
 const links = [
   { label: 'LinkedIn', href: social.linkedin },
   { label: 'GitHub', href: social.github },
@@ -15,31 +22,55 @@ const links = [
 ].filter((link): link is { label: string; href: string } => Boolean(link.href));
 ---
 
-<footer class="footer bg-footer text-footer-ink">
+<footer class="footer bg-footer text-footer-ink [&_.link-draw]:[--link-accent:var(--color-accent)]">
   <div class="container-page flex flex-wrap items-end justify-between gap-6 py-14">
     <div class="flex flex-col gap-2">
-      {social.linkedin ? (
-        <a href={social.linkedin} rel="me" class="font-display text-[32px] font-bold tracking-[-0.03em]">
-          {t(locale, 'footer.cta')}
-          <span class="text-accent">.</span>
-        </a>
-      ) : (
-        <span class="font-display text-[32px] font-bold tracking-[-0.03em]">Sidi Xhoxhaj</span>
-      )}
+      <p class="font-display text-[32px] font-bold tracking-[-0.03em]">
+        {ctaLinks.length > 0 ? (
+          <>
+            {t(locale, 'footer.ctaStart')}{' '}
+            {ctaLinks.map((link, index) => (
+              <>
+                {index > 0 && <> {t(locale, 'footer.ctaOr')} </>}
+                <a href={link.href} rel="me noopener noreferrer" target="_blank" class="link-draw">
+                  <span class="link-text">{link.label}</span>
+                  <span class="sr-only"> {t(locale, 'a11y.newTab')}</span>
+                  <span aria-hidden="true" class="link-arrow link-arrow-inline">
+                    ↗
+                  </span>
+                </a>
+              </>
+            ))}
+          </>
+        ) : (
+          'Sidi Xhoxhaj'
+        )}
+        <span class="text-accent">.</span>
+      </p>
       <span class="text-sm text-footer-muted">
         {t(locale, 'footer.copyright', { year: String(new Date().getUTCFullYear()) })}
       </span>
       <span class="max-w-md text-[13px] text-footer-muted">{t(locale, 'footer.privacy')}</span>
     </div>
-    <nav aria-label={t(locale, 'footer.social')} class="flex gap-5 text-[15px]">
+    <nav aria-label={t(locale, 'footer.social')} class="flex flex-wrap gap-x-7 gap-y-1 text-lg font-semibold">
       {links.map((link) => (
-        <a href={link.href} rel="me" class="py-3">
-          {link.label}
+        <a href={link.href} rel="me noopener noreferrer" target="_blank" class="link-draw py-2.5">
+          <span class="link-text">{link.label}</span>
+          <span class="sr-only"> {t(locale, 'a11y.newTab')}</span>
+          <span aria-hidden="true" class="link-arrow-loop">
+            <span>↗</span>
+          </span>
         </a>
       ))}
-      <a href="/rss.xml" class="py-3">
-        RSS
-      </a>
+      {showRss && (
+        <a href="/rss.xml" target="_blank" class="link-draw py-2.5">
+          <span class="link-text">RSS</span>
+          <span class="sr-only"> {t(locale, 'a11y.newTab')}</span>
+          <span aria-hidden="true" class="link-arrow-loop">
+            <span>↗</span>
+          </span>
+        </a>
+      )}
     </nav>
   </div>
 </footer>
