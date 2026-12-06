@@ -18,7 +18,7 @@ const passwordSchema = z.object({
 export function LoginPage() {
   const { stage } = useAuth();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from ?? '/articles';
+  const from = (location.state as { from?: string } | null)?.from ?? '/overview';
 
   if (stage === 'admin') return <Navigate to={from} replace />;
   return (

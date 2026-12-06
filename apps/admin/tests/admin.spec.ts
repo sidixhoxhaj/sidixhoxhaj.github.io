@@ -16,10 +16,13 @@ test('signed out, Articles redirects to the login screen', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
 });
 
-test('an admin sets up two-factor login and lands on Articles', async ({ page }) => {
+test('an admin sets up two-factor login and lands on Overview', async ({ page }) => {
   const user = await createTestUser({ admin: true });
   users.push(user);
   await firstLogin(page, user);
+  await expect(page).toHaveURL(/\/overview$/);
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening), Sidi$/, level: 1 })).toBeVisible();
+  await page.getByRole('link', { name: 'Articles' }).first().click();
   await expect(page).toHaveURL(/\/articles$/);
   await expect(page.getByRole('heading', { name: 'Articles', level: 1 })).toBeVisible();
   await expect(page.getByRole('link', { name: 'New article' })).toBeVisible();
@@ -38,7 +41,8 @@ test('write an article in four languages, reload, and publish it', async ({ page
   const user = await createTestUser({ admin: true });
   users.push(user);
   await firstLogin(page, user);
-  await expect(page).toHaveURL(/\/articles$/);
+  await expect(page).toHaveURL(/\/overview$/);
+  await page.goto('/articles');
 
   const slug = `${prefix}-four-languages`;
   const status = page.getByTestId('save-status');

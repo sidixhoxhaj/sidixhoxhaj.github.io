@@ -18,17 +18,15 @@ interface NavItem {
   label: string;
   icon: LucideIcon;
   to: string;
-  /** Screens of later phases are listed but not linked yet. */
-  phase?: number;
 }
 
 const NAV: NavItem[] = [
-  { label: 'Overview', icon: LayoutGrid, to: '/overview', phase: 4 },
+  { label: 'Overview', icon: LayoutGrid, to: '/overview' },
   { label: 'Articles', icon: FileText, to: '/articles' },
-  { label: 'Projects', icon: Briefcase, to: '/projects', phase: 5 },
-  { label: 'AI skills', icon: Sparkles, to: '/ai', phase: 5 },
-  { label: 'Media', icon: Image, to: '/media', phase: 5 },
-  { label: 'Settings', icon: Settings, to: '/settings', phase: 5 },
+  { label: 'Projects', icon: Briefcase, to: '/projects' },
+  { label: 'AI skills', icon: Sparkles, to: '/ai' },
+  { label: 'Media', icon: Image, to: '/media' },
+  { label: 'Settings', icon: Settings, to: '/settings' },
 ];
 
 const itemClass = 'flex min-h-10 items-center gap-2.5 rounded-button px-2.5 text-sm font-medium [&_svg]:size-4';
@@ -47,30 +45,18 @@ export function AdminLayout() {
           <span className="rounded-pill bg-ink/[0.06] px-2 py-0.5 text-[11px] font-semibold text-ink-muted">Admin</span>
         </div>
         <nav aria-label="Admin" className="flex flex-row flex-wrap gap-0.5 md:flex-col">
-          {NAV.map(({ label, icon: Icon, to, phase }) =>
-            phase ? (
-              <span
-                key={to}
-                aria-disabled="true"
-                title={`Coming in phase ${String(phase)}`}
-                className={cn(itemClass, 'cursor-not-allowed text-ink-subtle/70')}
-              >
-                <Icon aria-hidden="true" />
-                {label}
-              </span>
-            ) : (
-              <NavLink
-                key={to}
-                to={to}
-                className={({ isActive }) =>
-                  cn(itemClass, isActive ? 'bg-ink text-bg' : 'text-ink-muted hover:bg-ink/5 hover:text-ink')
-                }
-              >
-                <Icon aria-hidden="true" />
-                {label}
-              </NavLink>
-            ),
-          )}
+          {NAV.map(({ label, icon: Icon, to }) => (
+            <NavLink
+              key={to}
+              to={to}
+              className={({ isActive }) =>
+                cn(itemClass, isActive ? 'bg-ink text-bg' : 'text-ink-muted hover:bg-ink/5 hover:text-ink')
+              }
+            >
+              <Icon aria-hidden="true" />
+              {label}
+            </NavLink>
+          ))}
         </nav>
         <div className="mt-auto hidden flex-col gap-1 border-t border-card-border pt-4 md:flex">
           <a

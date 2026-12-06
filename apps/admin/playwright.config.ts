@@ -15,7 +15,8 @@ export default defineConfig({
   use: { baseURL: `http://localhost:${String(PORT)}` },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: `pnpm exec vite --port ${String(PORT)} --strictPort`,
+    // --bypass-lock: the tests get their own server even while `pnpm dev` runs on 5173.
+    command: `pnpm exec vite --port ${String(PORT)} --strictPort --bypass-lock`,
     url: `http://localhost:${String(PORT)}/login`,
     reuseExistingServer: !process.env.CI,
     env: { VITE_SUPABASE_URL: env.url, VITE_SUPABASE_ANON_KEY: env.anonKey },

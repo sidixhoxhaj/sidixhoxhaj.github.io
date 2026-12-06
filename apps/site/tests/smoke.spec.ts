@@ -129,6 +129,14 @@ test('the language menu links to the same page in Dutch', async ({ page }) => {
   await expect(page).toHaveURL(/\/nl\/ai\/$/);
 });
 
+test('robots.txt follows the AI crawler setting and the build points to the sitemap', async ({ request }) => {
+  const body = await (await request.get('/robots.txt')).text();
+  expect(body).toContain('User-agent: *');
+  expect(body).toContain('Sitemap: ');
+  // The local settings allow AI crawlers, so none is blocked.
+  expect(body).not.toContain('User-agent: GPTBot');
+});
+
 test('machine-readable files are served', async ({ request }) => {
   for (const file of [
     '/robots.txt',
