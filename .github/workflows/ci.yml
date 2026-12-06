@@ -14,20 +14,16 @@ concurrency:
 
 jobs:
   checks:
-    name: Lint, typecheck, test, build
+    name: Format, lint, typecheck, unit tests, build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
-
       - run: pnpm install --frozen-lockfile
-
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
@@ -35,19 +31,26 @@ jobs:
       # The site build reads Supabase, so it runs in the database job below.
       - run: pnpm turbo run build --filter=!@sx/site
 
-  database:
-    name: Database rules, site build and smoke tests
+  edge-functions:
+    name: Edge Functions type check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno check --config supabase/functions/deno.json supabase/functions/publish/index.ts supabase/functions/deploy-status/index.ts
 
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v4
+  database:
+    name: Database rules, site build, smoke tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
-
       - run: pnpm install --frozen-lockfile
 
       # Applies every migration and seed.sql to a fresh local stack.
@@ -71,7 +74,7 @@ jobs:
           pnpm exec supabase status -o env --override-name api.url=SUPABASE_URL --override-name auth.anon_key=SUPABASE_ANON_KEY --override-name auth.service_role_key=SUPABASE_SERVICE_ROLE_KEY \
             | grep -E '^(SUPABASE_URL|SUPABASE_ANON_KEY|SUPABASE_SERVICE_ROLE_KEY)=' | tr -d '"' >> "$GITHUB_ENV"
 
-      # Build with the test skill in apps/site/tests/fixtures, not the real ai-lab repo.
+      # Builds with the test skill in apps/site/tests/fixtures, not the real ai-lab repo.
       - name: Build the site
         run: pnpm --filter @sx/site build
         env:
@@ -80,7 +83,7 @@ jobs:
       - name: Install Playwright
         run: pnpm --filter @sx/site exec playwright install --with-deps chromium
 
-      - name: Smoke tests
+      - name: Site smoke tests
         run: pnpm --filter @sx/site test:e2e
 
       # Uses the Chromium installed above and the keys in the environment.

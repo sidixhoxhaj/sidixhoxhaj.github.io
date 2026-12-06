@@ -1,0 +1,96 @@
+name: Backup
+
+# Weekly encrypted copy of the database (roles, schema, data including auth and storage rows) and
+# the media files. Only the age-encrypted archive leaves the job, as an artifact kept 90 days.
+# Restore steps: README, "Backups".
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * 0'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Back up Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      BACKUP_AGE_PUBLIC_KEY: ${{ vars.BACKUP_AGE_PUBLIC_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the settings
+        run: |
+          missing=0
+          for name in SUPABASE_DB_URL SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY BACKUP_AGE_PUBLIC_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::${name} is not set. See README, section Backups."
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - uses: supabase/setup-cli@v3
+        with:
+          # Same version as the repo's own CLI (package.json).
+          version: 3.5.0
+
+      # Ubuntu's age package is too old for post-quantum (age1pq1...) recipients: use the official
+      # release (1.3 or newer), checked against a pinned SHA-256 of the tarball.
+      - name: Install age
+        env:
+          AGE_VERSION: v1.4.0
+          AGE_SHA256: 63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd
+        run: |
+          set -euo pipefail
+          curl --silent --show-error --fail --location --output "${RUNNER_TEMP}/age.tar.gz" \
+            "https://github.com/FiloSottile/age/releases/download/${AGE_VERSION}/age-${AGE_VERSION}-linux-amd64.tar.gz"
+          echo "${AGE_SHA256}  ${RUNNER_TEMP}/age.tar.gz" | sha256sum --check --status
+          mkdir -p "${RUNNER_TEMP}/age-bin"
+          tar --extract --gzip --file "${RUNNER_TEMP}/age.tar.gz" --directory "${RUNNER_TEMP}/age-bin" --strip-components=1
+          echo "${RUNNER_TEMP}/age-bin" >> "$GITHUB_PATH"
+          "${RUNNER_TEMP}/age-bin/age" --version
+
+      - name: Dump the database and download the media files
+        run: |
+          set -euo pipefail
+          umask 077
+          dir="${RUNNER_TEMP}/backup"
+          mkdir -p "${dir}/media"
+          supabase db dump --remote "${SUPABASE_DB_URL}" --role-only --file "${dir}/roles.sql"
+          supabase db dump --remote "${SUPABASE_DB_URL}" --file "${dir}/schema.sql"
+          supabase db dump --remote "${SUPABASE_DB_URL}" --data-only --file "${dir}/data.sql"
+          scripts/backup-media.sh "${dir}/media"
+
+      - name: Encrypt and remove the plaintext
+        run: |
+          set -euo pipefail
+          umask 077
+          dir="${RUNNER_TEMP}/backup"
+          stamp="$(date -u +%Y-%m-%d)"
+          mkdir -p "${RUNNER_TEMP}/out"
+          tar --create --gzip --file "${RUNNER_TEMP}/backup.tar.gz" --directory "${dir}" .
+          age --recipient "${BACKUP_AGE_PUBLIC_KEY}" --output "${RUNNER_TEMP}/out/supabase-backup-${stamp}.tar.gz.age" "${RUNNER_TEMP}/backup.tar.gz"
+          rm -rf "${dir}" "${RUNNER_TEMP}/backup.tar.gz"
+          age --version
+          ls -l "${RUNNER_TEMP}/out"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: supabase-backup
+          path: ${{ runner.temp }}/out/*.age
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Remove plaintext
+        if: always()
+        run: rm -rf "${RUNNER_TEMP}/backup" "${RUNNER_TEMP}/backup.tar.gz"

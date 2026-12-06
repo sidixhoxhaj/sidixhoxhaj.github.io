@@ -1,13 +1,34 @@
 name: Deploy site
 
-# Manual only until launch. Later the admin's Publish button triggers this workflow.
+# Started by the admin ("Publish changes", "Publish to site", "Rebuild site") through the
+# `publish` Edge Function with a deploy id; also on code changes and weekly. The weekly build
+# keeps the free Supabase project from being paused for inactivity.
 on:
   workflow_dispatch:
+    inputs:
+      deploy_id:
+        description: Deploy id from the admin (lets the admin find this run)
+        type: string
+        required: false
+      reason:
+        description: Why the site is built (content, skills or rebuild)
+        type: string
+        required: false
+  push:
+    branches: [main]
+    paths:
+      - apps/site/**
+      - packages/**
+      - pnpm-lock.yaml
+      - .github/workflows/deploy-site.yml
+  schedule:
+    - cron: '0 5 * * 1'
+
+# The admin matches this title to the deploy it started: keep the deploy id in it.
+run-name: Deploy site ${{ inputs.deploy_id || github.event_name }}
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # One deploy at a time; a newer run waits instead of cancelling a deploy in progress.
 concurrency:
@@ -19,29 +40,26 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
-
       - run: pnpm install --frozen-lockfile
 
-      # Fails, and deploys nothing, when Supabase or the skills repo cannot be read.
+      # Fails, and deploys nothing, when Supabase or the ai-lab repo cannot be read.
+      # ai-lab is public: the built-in token only raises the GitHub API rate limit.
       - name: Build the site
         run: pnpm --filter @sx/site build
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           SKILLS_REPO: sidixhoxhaj/ai-lab
-          # Read-only token while ai-lab is private; not needed once it is public.
-          GITHUB_TOKEN: ${{ secrets.SKILLS_REPO_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
           CF_ANALYTICS_TOKEN: ${{ vars.CF_ANALYTICS_TOKEN }}
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: apps/site/dist
 
@@ -49,9 +67,12 @@ jobs:
     name: Deploy
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
