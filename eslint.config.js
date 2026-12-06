@@ -13,6 +13,8 @@ export default tseslint.config(
       '**/.astro/**',
       '**/.turbo/**',
       'supabase/.temp/**',
+      // Deno code: checked with `deno check` (see README), not by the Node TypeScript project.
+      'supabase/functions/**',
       'packages/db/src/database.types.ts',
     ],
   },
