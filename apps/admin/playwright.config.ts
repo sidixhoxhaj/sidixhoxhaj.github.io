@@ -1,10 +1,14 @@
 import { defineConfig, devices } from '@playwright/test';
 import { localEnv } from '@sx/db/testing';
 
-const PORT = 5174;
+const PORT = 5175;
 const env = localEnv();
 
-/** Smoke tests against the admin dev server and the local Supabase stack (pnpm db:start first). */
+/**
+ * Smoke tests against the production build of the admin, served by `vite preview` with the same
+ * security headers as Vercel (Content Security Policy included), and the local Supabase stack
+ * (pnpm db:start first).
+ */
 export default defineConfig({
   testDir: 'tests',
   fullyParallel: true,
@@ -16,9 +20,9 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     // --bypass-lock: the tests get their own server even while `pnpm dev` runs on 5173.
-    command: `pnpm exec vite --port ${String(PORT)} --strictPort --bypass-lock`,
+    command: `pnpm exec vite build && pnpm exec vite preview --port ${String(PORT)} --strictPort --bypass-lock`,
     url: `http://localhost:${String(PORT)}/login`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     env: { VITE_SUPABASE_URL: env.url, VITE_SUPABASE_ANON_KEY: env.anonKey },
   },
 });

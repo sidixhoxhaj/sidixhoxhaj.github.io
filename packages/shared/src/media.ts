@@ -23,9 +23,26 @@ export function imageUploadError(file: { type: string; size: number }): string |
   return undefined;
 }
 
-/** True when SVG markup could run code: script tags, event handlers or javascript: links. */
+/**
+ * True when SVG markup could run code or pull in other documents: scripts, event handlers,
+ * javascript:/data: links, embedded HTML or documents, external references, entity tricks
+ * (DOCTYPE/ENTITY, numeric character references) and animations that can rewrite links.
+ * Errs on the side of refusing: a plain drawing exported from a design tool passes.
+ */
 export function svgHasScript(svg: string): boolean {
-  return /<script[\s>]|\son[a-z]+\s*=|javascript:|<foreignObject[\s>]/i.test(svg);
+  const patterns = [
+    /<script[\s>/]/i,
+    /\son[a-z]+\s*=/i,
+    /javascript\s*:/i,
+    /vbscript\s*:/i,
+    /data\s*:\s*(?!image\/(png|jpe?g|gif|webp);)/i,
+    /<(foreignObject|iframe|embed|object|handler|listener)[\s>/]/i,
+    /<!(DOCTYPE|ENTITY)/i,
+    /&#/,
+    /<(set|animate)[^>]*attributeName\s*=\s*["']?(xlink:)?href/i,
+    /(xlink:)?href\s*=\s*["']?\s*(?!#)[a-z][a-z0-9+.-]*:/i,
+  ];
+  return patterns.some((pattern) => pattern.test(svg));
 }
 
 /** Where a new upload is stored in the bucket: {yyyy}/{mm}/{uuid}.{ext}. */

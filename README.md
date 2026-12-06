@@ -56,6 +56,24 @@ Create the production admin:
 3. In Authentication settings, enable TOTP multi-factor authentication.
 4. On Vercel, set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_SITE_URL`.
 
+### Security
+
+The code is public, so nothing depends on it being secret. What protects the content:
+
+- The database decides. Every table has row level security, and only a user listed in `admins` whose session passed two-factor login (`is_admin()`) can write. Visitors only have read rights on published content (`supabase/migrations/20261207000400_least_privilege.sql`); `pnpm test:db` checks this.
+- Only the anon key is ever used by the apps; it is public by design. The service role key stays in Supabase and in local test runs.
+- The admin sends a strict Content Security Policy and other security headers (`apps/admin/vercel.json`); the smoke tests run the production build with them.
+- Uploads are images only, up to 10 MB; SVGs with scripts, links to other sites or entity tricks are refused.
+
+Production settings to check in the Supabase dashboard (Authentication):
+
+- Sign-ups off. TOTP multi-factor on. Log in and set up the authenticator app right after creating the admin user.
+- Passwords: at least 12 characters with lower and upper case letters and digits; turn on "Secure password change" and leaked password protection if your plan has it.
+- URL configuration: Site URL and redirect URLs only the admin's Vercel domain.
+- Keep the default rate limits for sign-ins and code checks.
+
+Locally, Docker publishes the Supabase ports (including Studio, which has no password) on your network. That only exposes local test data, but stop it (`pnpm db:stop`) on networks you don't trust.
+
 ## The public site
 
 Everything is static HTML built from Supabase and the [ai-lab](https://github.com/sidixhoxhaj/ai-lab) repo:

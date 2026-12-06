@@ -23,7 +23,18 @@ describe('svgHasScript', () => {
     expect(svgHasScript('<svg><foreignObject></foreignObject></svg>')).toBe(true);
   });
 
+  it('finds encoded and indirect tricks', () => {
+    expect(svgHasScript('<svg><a href="jav&#x61;script:x()"></a></svg>')).toBe(true);
+    expect(svgHasScript('<!DOCTYPE svg [<!ENTITY x "y">]><svg></svg>')).toBe(true);
+    expect(svgHasScript('<svg><iframe src="/x"></iframe></svg>')).toBe(true);
+    expect(svgHasScript('<svg><a xlink:href="data:text/html,<b>x</b>"></a></svg>')).toBe(true);
+    expect(svgHasScript('<svg><use href="https://evil.example/s.svg#a"/></svg>')).toBe(true);
+    expect(svgHasScript('<svg><set attributeName="href" to="x"/></svg>')).toBe(true);
+    expect(svgHasScript('<svg><SCRIPT>x</SCRIPT></svg>')).toBe(true);
+  });
+
   it('passes plain drawings', () => {
+    expect(svgHasScript('<svg xmlns="http://www.w3.org/2000/svg"><use href="#a"/><path d="M0 0"/></svg>')).toBe(false);
     expect(svgHasScript('<svg viewBox="0 0 10 10"><path d="M0 0h10"/></svg>')).toBe(false);
   });
 });

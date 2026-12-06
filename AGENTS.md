@@ -38,9 +38,9 @@ pnpm format
 - Work one phase at a time, on its own branch, with a pull request. Stop and report before the next phase.
 - TypeScript strict, no `any`. Content shapes come from `packages/shared` schemas, never redefined in an app.
 - Keep dependencies to the decided stack; ask before adding a package.
-- Database changes only through migrations in `supabase/migrations`. Every new table gets RLS policies in the same migration, using `public.is_admin()` for writes. Regenerate types after each migration (CI fails on drift).
+- Database changes only through migrations in `supabase/migrations`. Every new table gets RLS policies in the same migration, using `public.is_admin()` for writes, and explicit grants: tables and functions start with no rights for `anon` and `authenticated` (`20261207000400_least_privilege.sql`), so grant only what the apps use and add a check to `packages/db/test/rls.test.ts`. Regenerate types after each migration (CI fails on drift).
 - `is_admin()` is true only for a user in `admins` whose session passed two-factor authentication (aal2).
-- Never commit secrets or `.env` files; update `.env.example` when a variable is added. Apps only ever use the anon key.
+- The repo is public: security must never depend on the code being secret. Never commit secrets or `.env` files; update `.env.example` when a variable is added. Apps only ever use the anon key.
 - No placeholder or lorem text in shipped UI. Square-bracket placeholders like `[YOUR PHOTO]` must be gone before launch.
 - Semantic HTML, labels on every input, visible focus, WCAG AA contrast, 44px touch targets.
 - Public site: no email address, no CV, no phone number, no tracking other than Cloudflare Web Analytics.
