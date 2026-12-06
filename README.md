@@ -18,7 +18,7 @@ packages/
   tokens/      Design tokens and Tailwind theme
 supabase/
   migrations/  SQL migrations with row level security
-  seed.sql     Demo content for local development
+  seed.sql     Real settings, experience and photo (no articles)
 ```
 
 ## Requirements
@@ -36,6 +36,23 @@ pnpm dev          # site: http://localhost:4321  admin: http://localhost:5173
 ```
 
 Copy `apps/site/.env.example` and `apps/admin/.env.example` to `.env` files and fill in the keys printed by `pnpm db:start` when you need the apps to read from Supabase. The site needs Supabase for every build: without it the build fails rather than ship an empty site.
+
+## The admin
+
+Run it locally:
+
+1. Copy `apps/admin/.env.example` to `apps/admin/.env` and set `VITE_SUPABASE_ANON_KEY` to the anon key from `pnpm exec supabase status`.
+2. Create a local admin: `pnpm admin:create <email> '<password>'`.
+3. Run `pnpm dev` and open http://localhost:5173.
+
+The first login asks you to set up an authenticator app (two-factor); later logins ask for the code.
+
+Create the production admin:
+
+1. In the Supabase dashboard, open Authentication and create the user.
+2. In the SQL editor, add the user to the admins table: `insert into public.admins (user_id) values ('<uuid>');`
+3. In Authentication settings, enable TOTP multi-factor authentication.
+4. On Vercel, set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_SITE_URL`.
 
 ## The public site
 
@@ -56,18 +73,20 @@ Deploys run through the **Deploy site** workflow (manual for now). It needs the 
 
 ## Scripts
 
-| Command                           | What it does                                           |
-| --------------------------------- | ------------------------------------------------------ |
-| `pnpm dev`                        | Runs the site and the admin                            |
-| `pnpm build`                      | Builds both apps                                       |
-| `pnpm lint`                       | ESLint over the whole repo                             |
-| `pnpm typecheck`                  | TypeScript and `astro check`                           |
-| `pnpm test`                       | Unit tests                                             |
-| `pnpm test:db`                    | Access-rule tests against the local database           |
-| `pnpm --filter @sx/site test:e2e` | Playwright smoke tests over the built site             |
-| `pnpm format`                     | Prettier                                               |
-| `pnpm db:reset`                   | Re-applies migrations and seed                         |
-| `pnpm db:types`                   | Regenerates database types (run after every migration) |
+| Command                            | What it does                                                 |
+| ---------------------------------- | ------------------------------------------------------------ |
+| `pnpm dev`                         | Runs the site and the admin                                  |
+| `pnpm build`                       | Builds both apps                                             |
+| `pnpm lint`                        | ESLint over the whole repo                                   |
+| `pnpm typecheck`                   | TypeScript and `astro check`                                 |
+| `pnpm test`                        | Unit tests                                                   |
+| `pnpm test:db`                     | Access-rule tests against the local database                 |
+| `pnpm --filter @sx/site test:e2e`  | Playwright smoke tests over the built site                   |
+| `pnpm --filter @sx/admin test:e2e` | Playwright smoke tests for the admin (needs `pnpm db:start`) |
+| `pnpm admin:create`                | Creates a local admin: `<email> '<password>'`                |
+| `pnpm format`                      | Prettier                                                     |
+| `pnpm db:reset`                    | Re-applies migrations and seed                               |
+| `pnpm db:types`                    | Regenerates database types (run after every migration)       |
 
 ## Database changes
 

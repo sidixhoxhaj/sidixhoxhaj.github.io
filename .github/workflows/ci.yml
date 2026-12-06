@@ -66,10 +66,10 @@ jobs:
       - name: Access rule tests
         run: pnpm test:db
 
-      - name: Point the site at the local stack
+      - name: Point the apps at the local stack
         run: |
-          pnpm exec supabase status -o env --override-name api.url=SUPABASE_URL --override-name auth.anon_key=SUPABASE_ANON_KEY \
-            | grep -E '^(SUPABASE_URL|SUPABASE_ANON_KEY)=' | tr -d '"' >> "$GITHUB_ENV"
+          pnpm exec supabase status -o env --override-name api.url=SUPABASE_URL --override-name auth.anon_key=SUPABASE_ANON_KEY --override-name auth.service_role_key=SUPABASE_SERVICE_ROLE_KEY \
+            | grep -E '^(SUPABASE_URL|SUPABASE_ANON_KEY|SUPABASE_SERVICE_ROLE_KEY)=' | tr -d '"' >> "$GITHUB_ENV"
 
       # Build with the test skill in apps/site/tests/fixtures, not the real ai-lab repo.
       - name: Build the site
@@ -82,6 +82,10 @@ jobs:
 
       - name: Smoke tests
         run: pnpm --filter @sx/site test:e2e
+
+      # Uses the Chromium installed above and the keys in the environment.
+      - name: Admin smoke tests
+        run: pnpm --filter @sx/admin test:e2e
 
       - name: Stop Supabase
         if: always()

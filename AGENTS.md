@@ -28,6 +28,8 @@ pnpm lint | typecheck | test | build
 pnpm test:db         # access-rule (RLS) tests against the local stack
 pnpm --filter @sx/site build      # needs apps/site/.env; reads ai-lab via your gh login (SKILLS_FIXTURES=1 = test skill)
 pnpm --filter @sx/site test:e2e   # Playwright smoke tests over apps/site/dist
+pnpm admin:create <email> '<password>'  # create a local admin user
+pnpm --filter @sx/admin test:e2e  # admin smoke tests against the local stack (needs pnpm db:start)
 pnpm format
 ```
 
@@ -57,6 +59,16 @@ pnpm format
 - New routes need an entry in `apps/site/tests/smoke.spec.ts`.
 - Lists show 10 items a page (`PAGE_SIZE` in `src/lib/listings.ts`); the pager appears only when there are more. Pages are static: `/writing/`, `/writing/page/2/`. Filters are links to their own paged lists: `/writing/topic/{topic}/`, `/work/kind/{kind}/`, `/ai/type/{type}/`. The search box (`ListSearch` island, matching in `@sx/shared/search`) searches every item of the current list, not just the page shown. Paging helpers (`pageCount`, `pageSlice`, `pagePath`, `pageLinks`) are in `packages/shared/src/pagination.ts`.
 - Tech icons live in `apps/site/src/icons/tech/{key}.svg` (single colour, `currentColor`); the keys and display names are `TECHS` in `packages/shared/src/tech.ts`. Adding a tool means adding both.
+
+## Admin notes
+
+- Structure: `src/lib` (supabase client, auth, articles, media), `src/components/ui` (shadcn-style building blocks on the site tokens: Button, Input/Textarea/Select/Label/FieldNote, Badge, DropdownMenu, ConfirmDialog, FormDialog, Panel, PageHeader), `src/components/layout` (AdminLayout sidebar, RequireAdmin gate), `src/components/editor` (RichEditor: Tiptap storing Markdown, with a `skillCard` node for `::skill{slug="…"}`) and `src/routes` (Login, ArticlesList, `editor/`).
+- Login is email and password, then a TOTP code; the first login enrolls an authenticator app. The UI gate is a convenience; the database (`is_admin()`: an `admins` row plus aal2) is the real check.
+- Editor: language tabs (en/nl/de/it) with "Copy from English". It autosaves about 2.5 seconds after a change, on blur and when the tab is hidden. A language with no text is not saved (its row is deleted). Word count and reading time are saved per language.
+- Publish calls the `publish_article` RPC, which sets `status`, `published_at` and `last_published_at` in one statement. The button is disabled while the publish checklist (`publishChecklist` in `packages/shared/src/checklist.ts`) fails. The slug of a published article is locked behind a confirm; changing it makes the database write a redirect.
+- Uploads: `uploadImage` checks type and size (`imageUploadError` in `packages/shared/src/media.ts`), refuses SVGs with scripts, stores the file at `{yyyy}/{mm}/{uuid}.{ext}` and adds a `media` row with size and alt text per locale.
+- Preview renders the editor HTML with the shared article styles in `@sx/tokens/prose.css`, which the site uses too.
+- The sidebar lists Overview, Projects, AI skills, Media and Settings as disabled until phases 4 and 5.
 
 ## Data notes
 
