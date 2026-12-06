@@ -439,6 +439,7 @@ export type Database = {
     };
     Functions: {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      publish_article: { Args: { article_id: string; publish_date?: string }; Returns: undefined };
     };
     Enums: {
       article_topic: 'ai' | 'frontend' | 'growth' | 'ios';
