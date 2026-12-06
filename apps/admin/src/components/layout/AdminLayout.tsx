@@ -24,7 +24,7 @@ const NAV: NavItem[] = [
   { label: 'Overview', icon: LayoutGrid, to: '/overview' },
   { label: 'Articles', icon: FileText, to: '/articles' },
   { label: 'Projects', icon: Briefcase, to: '/projects' },
-  { label: 'AI skills', icon: Sparkles, to: '/ai' },
+  { label: 'AI Lab', icon: Sparkles, to: '/ai' },
   { label: 'Media', icon: Image, to: '/media' },
   { label: 'Settings', icon: Settings, to: '/settings' },
 ];

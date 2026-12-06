@@ -32,7 +32,7 @@ test('overview shows counts, unpublished changes and the empty deploy history', 
   await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening), Sidi$/, level: 1 })).toBeVisible();
 
   const counts = page.getByRole('list', { name: 'Counts' }).or(page.getByLabel('Counts'));
-  for (const label of ['Articles', 'Projects', 'AI skills', 'Last deploy']) {
+  for (const label of ['Articles', 'Projects', 'AI Lab', 'Last deploy']) {
     await expect(counts.getByText(label, { exact: true })).toBeVisible();
   }
 

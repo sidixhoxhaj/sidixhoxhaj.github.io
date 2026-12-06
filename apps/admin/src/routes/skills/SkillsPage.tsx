@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { matchesQuery, type SkillType } from '@sx/shared';
+import { matchesQuery, SKILL_TYPES, type SkillType } from '@sx/shared';
 import { ExternalLink, RefreshCw, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Input, Label } from '../../components/ui/input';
@@ -14,9 +15,11 @@ import {
   type RepoSkill,
   type SkillOverride,
 } from '../../lib/skills';
-import { errorMessage } from '../../lib/utils';
+import { cn, errorMessage } from '../../lib/utils';
 
 const TYPE_LABELS: Record<SkillType, string> = { skill: 'Skill', agent: 'Agent', mcp: 'MCP server' };
+/** Tab labels, as on the site's AI Lab filters. */
+const TYPE_TABS: Record<SkillType, string> = { skill: 'Skills', agent: 'Agents', mcp: 'MCP servers' };
 
 interface Entry {
   slug: string;
@@ -132,6 +135,8 @@ function SkillRow({ entry }: { entry: Entry }) {
 export function SkillsPage() {
   const queryClient = useQueryClient();
   const [query, setQuery] = useState('');
+  const [params, setParams] = useSearchParams();
+  const type = SKILL_TYPES.find((t) => t === params.get('type'));
   const repo = useQuery({
     queryKey: ['skills-repo'],
     queryFn: fetchRepoSkills,
@@ -151,13 +156,20 @@ export function SkillsPage() {
       matchesQuery([e.slug, e.repo?.description ?? '', e.repo?.type ?? ''].join(' '), query),
     );
   }, [repo.data, overrides.data, query]);
+  const counts = useMemo(() => {
+    const byType = { all: entries.length, skill: 0, agent: 0, mcp: 0 };
+    for (const e of entries) if (e.repo) byType[e.repo.type] += 1;
+    return byType;
+  }, [entries]);
+  // Overrides whose item left the repo have no type; they show under All only.
+  const shown = type ? entries.filter((e) => e.repo?.type === type) : entries;
 
   const loading = repo.isFetching;
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="AI skills"
-        subtitle={`Read from github.com/${SKILLS_REPO}. Here you only choose what is featured and in which order.`}
+        title="AI Lab"
+        subtitle={`Skills, agents and MCP servers from github.com/${SKILLS_REPO}. Here you choose what is featured, the order and the category.`}
         actions={
           <Button
             variant="outline"
@@ -173,7 +185,7 @@ export function SkillsPage() {
       />
       {repo.error && (
         <p role="alert" className="rounded-card border border-card-border bg-surface px-4 py-3 text-sm text-[#b42318]">
-          Could not read the skills repo: {errorMessage(repo.error)}
+          Could not read the ai-lab repo: {errorMessage(repo.error)}
           {overrides.data && overrides.data.length > 0 && ' Saved overrides are still listed below.'}
         </p>
       )}
@@ -183,31 +195,54 @@ export function SkillsPage() {
         </p>
       )}
 
-      <div className="relative max-w-sm">
-        <Search
-          aria-hidden="true"
-          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-subtle"
-        />
-        <Input
-          type="search"
-          aria-label="Search skills"
-          placeholder="Search name or description"
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-          }}
-          className="pl-9"
-        />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <nav aria-label="Filter by type" className="flex gap-1 rounded-button bg-ink/[0.05] p-1">
+          {([undefined, ...SKILL_TYPES] as const).map((t) => (
+            <button
+              key={t ?? 'all'}
+              type="button"
+              aria-pressed={type === t}
+              onClick={() => {
+                const next = new URLSearchParams(params);
+                if (t) next.set('type', t);
+                else next.delete('type');
+                setParams(next, { replace: true });
+              }}
+              className={cn(
+                'flex h-9 cursor-pointer items-center gap-1.5 rounded-[5px] px-3 text-sm font-medium',
+                type === t ? 'bg-surface text-ink shadow-sm' : 'text-ink-muted hover:text-ink',
+              )}
+            >
+              {t ? TYPE_TABS[t] : 'All'} <span className="text-xs text-ink-subtle">{counts[t ?? 'all']}</span>
+            </button>
+          ))}
+        </nav>
+        <div className="relative w-full max-w-sm">
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-subtle"
+          />
+          <Input
+            type="search"
+            aria-label="Search the AI Lab"
+            placeholder="Search name or description"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+            }}
+            className="pl-9"
+          />
+        </div>
       </div>
 
-      {(repo.isPending || overrides.isPending) && <p className="text-sm text-ink-muted">Loading skills…</p>}
-      {!repo.isPending && !overrides.isPending && entries.length === 0 && !repo.error && (
+      {(repo.isPending || overrides.isPending) && <p className="text-sm text-ink-muted">Loading the AI Lab…</p>}
+      {!repo.isPending && !overrides.isPending && shown.length === 0 && !repo.error && (
         <p className="rounded-card border border-card-border bg-surface px-4 py-10 text-center text-sm text-ink-muted">
-          No skills, agents or MCP servers found.
+          {type ? `No ${TYPE_TABS[type].toLowerCase()} found.` : 'No skills, agents or MCP servers found.'}
         </p>
       )}
       <ul className="flex flex-col gap-3">
-        {!overrides.isPending && entries.map((entry) => <SkillRow key={entry.slug} entry={entry} />)}
+        {!overrides.isPending && shown.map((entry) => <SkillRow key={entry.slug} entry={entry} />)}
       </ul>
     </div>
   );

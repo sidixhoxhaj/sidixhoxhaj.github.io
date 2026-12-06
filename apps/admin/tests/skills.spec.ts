@@ -13,6 +13,10 @@ test.afterAll(async () => {
 });
 
 const manifest = `---\nname: ${slug}\ndescription: A test skill: it only exists in this test.\ntype: skill\ncategory: Testing\n---\n# ${slug}\n`;
+const agent = `e2e-agent-${randomUUID().slice(0, 8)}`;
+const mcp = `e2e-mcp-${randomUUID().slice(0, 8)}`;
+const otherManifest = (name: string, type: 'agent' | 'mcp') =>
+  `---\nname: ${name}\ndescription: Only in this test.\ntype: ${type}\n---\n# ${name}\n`;
 
 test('lists skills from the repo and saves an override', async ({ page }) => {
   await page.route('https://api.github.com/**', async (route) => {
@@ -20,9 +24,21 @@ test('lists skills from the repo and saves an override', async ({ page }) => {
     if (url.pathname === '/repos/sidixhoxhaj/ai-lab') {
       await route.fulfill({ json: { default_branch: 'main' } });
     } else if (url.pathname.includes('/git/trees/')) {
-      await route.fulfill({ json: { tree: [{ path: `skills/${slug}/SKILL.md`, type: 'blob' }] } });
-    } else if (url.pathname.endsWith('/SKILL.md')) {
+      await route.fulfill({
+        json: {
+          tree: [
+            { path: `skills/${slug}/SKILL.md`, type: 'blob' },
+            { path: `agents/${agent}/SKILL.md`, type: 'blob' },
+            { path: `mcp/${mcp}/README.md`, type: 'blob' },
+          ],
+        },
+      });
+    } else if (url.pathname.includes(`/skills/${slug}/`)) {
       await route.fulfill({ contentType: 'text/plain', body: manifest });
+    } else if (url.pathname.includes(`/agents/${agent}/`)) {
+      await route.fulfill({ contentType: 'text/plain', body: otherManifest(agent, 'agent') });
+    } else if (url.pathname.includes(`/mcp/${mcp}/`)) {
+      await route.fulfill({ contentType: 'text/plain', body: otherManifest(mcp, 'mcp') });
     } else {
       await route.fulfill({ status: 404, json: {} });
     }
@@ -31,10 +47,21 @@ test('lists skills from the repo and saves an override', async ({ page }) => {
   const user = await createTestUser({ admin: true });
   users.push(user);
   await firstLogin(page, user);
-  await page.getByRole('link', { name: 'AI skills' }).click();
-  await expect(page.getByRole('heading', { name: 'AI skills', level: 1 })).toBeVisible();
+  await page.getByRole('link', { name: 'AI Lab' }).click();
+  await expect(page.getByRole('heading', { name: 'AI Lab', level: 1 })).toBeVisible();
 
-  const row = page.getByTestId('skill-item').filter({ hasText: slug });
+  // Type tabs, as on the site's AI Lab: each shows only its own kind.
+  const items = page.getByTestId('skill-item');
+  await expect(items.filter({ hasText: agent })).toBeVisible();
+  await page.getByRole('button', { name: /^Agents/ }).click();
+  await expect(items.filter({ hasText: agent })).toBeVisible();
+  await expect(items.filter({ hasText: mcp })).toHaveCount(0);
+  await page.getByRole('button', { name: /^MCP servers/ }).click();
+  await expect(items.filter({ hasText: mcp })).toBeVisible();
+  await expect(items.filter({ hasText: agent })).toHaveCount(0);
+  await page.getByRole('button', { name: /^All/ }).click();
+
+  const row = items.filter({ hasText: slug });
   await expect(row.getByText('A test skill: it only exists in this test.')).toBeVisible();
   await expect(row.getByLabel('Category')).toHaveValue('Testing');
 
@@ -58,7 +85,7 @@ test('shows an error when GitHub fails, and still lists saved overrides', async 
   const user = await createTestUser({ admin: true });
   users.push(user);
   await firstLogin(page, user);
-  await page.getByRole('link', { name: 'AI skills' }).click();
+  await page.getByRole('link', { name: 'AI Lab' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'rate limit' })).toBeVisible();
   await expect(page.getByTestId('skill-item').filter({ hasText: slug })).toBeVisible();
 });

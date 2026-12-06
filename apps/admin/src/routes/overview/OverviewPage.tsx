@@ -109,7 +109,7 @@ function Content({ data }: { data: OverviewData }) {
           note={`${String(data.projects.published)} published, ${plural(data.projects.drafts, 'draft')}`}
         />
         <StatCard
-          label="AI skills"
+          label="AI Lab"
           value={String(data.skills.overrides)}
           note={`${String(data.skills.featured)} featured, ${plural(data.skills.overrides, 'override')} saved`}
         />
