@@ -62,13 +62,18 @@ pnpm format
 
 ## Admin notes
 
-- Structure: `src/lib` (supabase client, auth, articles, media), `src/components/ui` (shadcn-style building blocks on the site tokens: Button, Input/Textarea/Select/Label/FieldNote, Badge, DropdownMenu, ConfirmDialog, FormDialog, Panel, PageHeader), `src/components/layout` (AdminLayout sidebar, RequireAdmin gate), `src/components/editor` (RichEditor: Tiptap storing Markdown, with a `skillCard` node for `::skill{slug="…"}`) and `src/routes` (Login, ArticlesList, `editor/`).
+- Structure: `src/lib` (supabase client, auth, and one data module per screen: articles, projects, overview, mediaLibrary, skills, settings; `media.ts` uploads), `src/components/ui` (shadcn-style building blocks on the site tokens: Button, Input/Textarea/Select/Label/FieldNote, Badge, DropdownMenu, ConfirmDialog, FormDialog, Panel, PageHeader), `src/components/layout` (AdminLayout sidebar, RequireAdmin gate), `src/components/editor` (RichEditor: Tiptap storing Markdown, with a `skillCard` node for `::skill{slug="…"}`) and `src/routes` (Login, ArticlesList, `editor/`, `overview/`, `projects/`, `skills/`, `media/`, `settings/`). Shared pieces used by several screens: `ArticleStatus`, `GalleryPanel`, `LocaleTabs`, `SaveStatus`, `Switch` in `src/components`.
 - Login is email and password, then a TOTP code; the first login enrolls an authenticator app. The UI gate is a convenience; the database (`is_admin()`: an `admins` row plus aal2) is the real check.
 - Editor: language tabs (en/nl/de/it) with "Copy from English". It autosaves about 2.5 seconds after a change, on blur and when the tab is hidden. A language with no text is not saved (its row is deleted). Word count and reading time are saved per language.
 - Publish calls the `publish_article` RPC, which sets `status`, `published_at` and `last_published_at` in one statement. The button is disabled while the publish checklist (`publishChecklist` in `packages/shared/src/checklist.ts`) fails. The slug of a published article is locked behind a confirm; changing it makes the database write a redirect.
 - Uploads: `uploadImage` checks type and size (`imageUploadError` in `packages/shared/src/media.ts`), refuses SVGs with scripts, stores the file at `{yyyy}/{mm}/{uuid}.{ext}` and adds a `media` row with size and alt text per locale.
 - Preview renders the editor HTML with the shared article styles in `@sx/tokens/prose.css`, which the site uses too.
-- The sidebar lists Overview, Projects, AI skills, Media and Settings as disabled until phases 4 and 5.
+- Overview: unpublished changes (`hasUnpublishedChanges` on articles and projects; never-published drafts are just drafts), counts and deploy history from `deploys`. The Publish changes button comes with the publish pipeline.
+- Projects follow the article pattern: `publish_project` RPC, `projectChecklist`, a gallery reordered by drag or by buttons, alt text per image on its `media` row.
+- AI skills reads the public ai-lab repo through the GitHub API in the browser (`skillRoots`, `readSkillManifest` in `packages/shared/src/skills-repo.ts`); featured, order and category are saved in `skill_overrides`.
+- Media: alt text per language, copy URL, delete only when unused (`mediaUsage` in `packages/shared/src/media-usage.ts`).
+- Settings: page texts and the Now list per language, photo, experience, social links (`https` only, no mailto/tel: `packages/shared/src/social.ts`), AI crawlers and search verification. Text autosaves; each experience role has its own Save.
+- Admin smoke tests run their own Vite server on 5174 next to `pnpm dev`. Each test creates its own users; the settings test snapshots and restores the settings rows.
 
 ## Data notes
 
