@@ -2,7 +2,7 @@
 
 Personal website of Sidi Xhoxhaj and the admin panel that manages it.
 
-- **Site:** Astro, static HTML on GitHub Pages, in English, Dutch and Albanian.
+- **Site:** Astro, static HTML on GitHub Pages, in English, Dutch, German and Italian.
 - **Admin:** Vite + React, hosted on Vercel, behind Supabase Auth with two-factor login.
 - **Content:** Supabase (Postgres, Auth, Storage). Publishing in the admin rebuilds the site through GitHub Actions.
 
@@ -41,15 +41,16 @@ Copy `apps/site/.env.example` and `apps/admin/.env.example` to `.env` files and 
 
 Everything is static HTML built from Supabase and the [ai-lab](https://github.com/sidixhoxhaj/ai-lab) repo:
 
-- Pages per language: Home, AI (skill library and one page per skill), Writing, articles, Work, projects, About, and a 404 in all three languages.
+- Pages per language: Home, AI (skill library and one page per skill), Writing, articles, Work, projects, Career, and a 404 in all three languages.
 - Missing translations fall back to English with a short note.
 - Each article and skill also has a Markdown copy (`.md` next to the page), plus `llms.txt`, `llms-full.txt`, `rss.xml`, `robots.txt`, a sitemap and one Open Graph image per page.
-- Search is Pagefind, built after Astro (`astro build && pagefind --site dist`).
 - Changed slugs keep working through small redirect pages generated from the `redirects` table.
 - A Content Security Policy is set in a meta tag. Our own inline scripts live in `apps/site/src/scripts` and are hashed into it by `astro.config.mjs`.
 - The first-visit loader shows once per browser (`localStorage`), never on later page loads, and never with reduced motion.
 
-While ai-lab is private, set `SKILLS_FIXTURES=1` to build with the sample skill in `apps/site/fixtures`, or set `GITHUB_TOKEN` to a read-only token.
+Skills are read from the ai-lab repo on GitHub. While it is private, local builds use your `gh` login (or set `GITHUB_TOKEN` to a read-only token); `SKILLS_REF` picks a branch other than the default.
+
+`pnpm db:reset` loads only site settings, experience and the photo, so your local site shows real content. The automated tests use example content instead: `pnpm db:reset:test` adds the example article and project from `supabase/seed-test.sql`, and `SKILLS_FIXTURES=1` builds with the test skill in `apps/site/tests/fixtures/ai-lab`. To run the smoke tests locally: `pnpm db:reset:test`, then `SKILLS_FIXTURES=1 pnpm --filter @sx/site build` and `pnpm --filter @sx/site test:e2e`.
 
 Deploys run through the **Deploy site** workflow (manual for now). It needs the repository secrets `SUPABASE_URL`, `SUPABASE_ANON_KEY` and, while ai-lab is private, `SKILLS_REPO_TOKEN`, plus the optional variable `CF_ANALYTICS_TOKEN`.
 
