@@ -71,7 +71,7 @@ pnpm format
 - Overview: unpublished changes (`hasUnpublishedChanges` on articles and projects; never-published drafts are just drafts), counts and deploy history from `deploys`. The Publish changes button comes with the publish pipeline.
 - Projects follow the article pattern: `publish_project` RPC, `projectChecklist`, a gallery reordered by drag or by buttons, alt text per image on its `media` row.
 - AI skills reads the public ai-lab repo through the GitHub API in the browser (`skillRoots`, `readSkillManifest` in `packages/shared/src/skills-repo.ts`); featured, order and category are saved in `skill_overrides`.
-- Media: alt text per language, copy URL, delete only when unused (`mediaUsage` in `packages/shared/src/media-usage.ts`).
+- Media: WordPress-style library: grid and list views, filters (used/unused, month), search, bulk select, drag-and-drop upload anywhere on the page, and an attachment details dialog at `/media?item=<id>` (alt text per language, copy URL, delete only when unused: `mediaUsage` in `packages/shared/src/media-usage.ts`). File size and type come from the storage metadata.
 - Settings: page texts and the Now list per language, photo, experience, social links (`https` only, no mailto/tel: `packages/shared/src/social.ts`), AI crawlers and search verification. Text autosaves; each experience role has its own Save.
 - Admin smoke tests run their own Vite server on 5174 next to `pnpm dev`. Each test creates its own users; the settings test snapshots and restores the settings rows.
 

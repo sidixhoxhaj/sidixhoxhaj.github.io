@@ -39,8 +39,21 @@ export async function createTestUser({ admin }: { admin: boolean }): Promise<Tes
 export async function cleanUp(users: TestUser[], slugPrefix?: string): Promise<void> {
   const service = serviceClient();
   if (slugPrefix) {
+    // Images the test uploaded as covers or gallery images go too: rows and files.
+    const [articles, projects] = await Promise.all([
+      service.from('articles').select('cover_path').like('slug', `${slugPrefix}%`),
+      service.from('projects').select('cover_path, gallery_paths').like('slug', `${slugPrefix}%`),
+    ]);
+    const paths = [
+      ...(articles.data ?? []).map((a) => a.cover_path),
+      ...(projects.data ?? []).flatMap((p) => [p.cover_path, ...p.gallery_paths]),
+    ].filter((path): path is string => Boolean(path));
     await service.from('articles').delete().like('slug', `${slugPrefix}%`);
     await service.from('projects').delete().like('slug', `${slugPrefix}%`);
+    if (paths.length > 0) {
+      await service.from('media').delete().in('path', paths);
+      await service.storage.from('media').remove(paths);
+    }
   }
   for (const user of users) await service.auth.admin.deleteUser(user.id);
 }
