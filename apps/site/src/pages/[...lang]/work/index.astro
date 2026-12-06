@@ -1,0 +1,12 @@
+---
+import WorkListing from '../../../components/listings/WorkListing.astro';
+import { hasProjects } from '../../../lib/content';
+import { LOCALES, langParam, localeFromParam } from '../../../lib/i18n';
+
+/** No Work page at all until a project is published. */
+export async function getStaticPaths() {
+  return (await hasProjects()) ? LOCALES.map((lang) => ({ params: { lang: langParam(lang) } })) : [];
+}
+---
+
+<WorkListing locale={localeFromParam(Astro.params.lang)} page={1} />

@@ -1,0 +1,27 @@
+---
+import { TECHS, type Tech } from '@sx/shared';
+
+interface Props {
+  stack: Tech[];
+  /** Accessible name of the list, e.g. "Stack". */
+  label: string;
+}
+
+const { stack, label } = Astro.props;
+const icons = import.meta.glob<string>('../../icons/tech/*.svg', { query: '?raw', import: 'default', eager: true });
+const icon = (key: Tech) => icons[`../../icons/tech/${key}.svg`] ?? '';
+---
+
+{stack.length > 0 && (
+  <ul aria-label={label} class="flex flex-wrap gap-x-5 gap-y-4">
+    {stack.map((key) => (
+      <li class="tech-icon flex size-6 items-center justify-center text-ink-body" title={TECHS[key]}>
+        <span class="sr-only">{TECHS[key]}</span>
+        <span
+          class="flex size-6 items-center justify-center [&>svg]:max-h-full [&>svg]:max-w-full"
+          set:html={icon(key)}
+        />
+      </li>
+    ))}
+  </ul>
+)}

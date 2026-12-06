@@ -1,5 +1,9 @@
 {
   "extends": ["astro/tsconfigs/strictest", "../../tsconfig.base.json"],
+  "compilerOptions": {
+    // Islands and inline scripts run in the browser. Set here so lint works before .astro/ is generated.
+    "lib": ["ES2023", "DOM", "DOM.Iterable"]
+  },
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist"]
 }

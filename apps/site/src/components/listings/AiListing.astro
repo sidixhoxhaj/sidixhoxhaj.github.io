@@ -1,0 +1,93 @@
+---
+import { pageCount, pagePath, pageSlice } from '@sx/shared';
+import SkillCard from '../content/SkillCard.astro';
+import ListSearch from '../islands/ListSearch';
+import FilterLinks from '../ui/FilterLinks.astro';
+import ListToolbar from '../ui/ListToolbar.astro';
+import PageIntro from '../ui/PageIntro.astro';
+import Pagination from '../ui/Pagination.astro';
+import Base from '../../layouts/Base.astro';
+import { getSettingsText } from '../../lib/content';
+import { countLabel, pageTitle, paths, skillTypeFilterLabel, skillTypeLabel, t, type Locale } from '../../lib/i18n';
+import { aiList, aiTypes, PAGE_SIZE, type SkillType } from '../../lib/listings';
+import { breadcrumbs } from '../../lib/seo';
+
+interface Props {
+  locale: Locale;
+  page: number;
+  /** Only skills, agents or MCP servers. */
+  type?: SkillType | undefined;
+}
+
+/** The AI Lab list, one page of it. Rendered by /ai/, its later pages and the type pages. */
+const { locale, page, type } = Astro.props;
+const [text, skills, types] = await Promise.all([getSettingsText(locale), aiList(type), aiTypes()]);
+const total = pageCount(skills.length, PAGE_SIZE);
+const items = pageSlice(skills, page, PAGE_SIZE);
+const base = type ? `/ai/type/${type}/` : '/ai/';
+const heading = type ? `${t(locale, 'nav.ai')}: ${skillTypeFilterLabel(locale, type)}` : t(locale, 'nav.ai');
+const filters = [
+  { label: t(locale, 'list.all'), href: paths.ai(locale), current: !type },
+  ...types.map((id) => ({
+    label: skillTypeFilterLabel(locale, id),
+    href: paths.aiType(locale, id),
+    current: id === type,
+  })),
+];
+const searchItems = skills.map((skill) => ({
+  title: skill.slug,
+  text: skill.description,
+  meta: skillTypeLabel(locale, skill.type),
+  href: paths.skill(locale, skill.slug),
+}));
+const crumbs = [
+  { name: t(locale, 'nav.ai'), path: '/ai/' },
+  ...(type ? [{ name: skillTypeFilterLabel(locale, type), path: base }] : []),
+];
+---
+
+<Base
+  locale={locale}
+  path={pagePath(base, page)}
+  title={pageTitle(locale, heading, page)}
+  description={t(locale, 'meta.aiDescription')}
+  section="ai"
+  jsonLd={[breadcrumbs(locale, crumbs)]}
+>
+  <PageIntro
+    locale={locale}
+    title={t(locale, 'nav.ai')}
+    intro={text.aiIntro}
+    fallback={text.fallbackFields.has('ai_intro')}
+  />
+
+  <section class="container-page flex flex-col gap-6 pb-24">
+    <ListToolbar>
+      <ListSearch
+        client:load
+        label={t(locale, 'list.search', { list: t(locale, 'nav.ai') })}
+        placeholder={t(locale, 'list.searchPlaceholder')}
+        items={searchItems}
+        listId="ai-list"
+        resultsOne={t(locale, 'list.resultsOne')}
+        resultsOther={t(locale, 'list.resultsOther')}
+        noResults={t(locale, 'list.noResults')}
+      />
+      {types.length > 1 && <FilterLinks slot="filters" label={t(locale, 'list.filterByType')} items={filters} />}
+    </ListToolbar>
+    <div id="ai-list" class="flex flex-col gap-6">
+      <p class="border-t-2 border-ink pt-6 text-sm text-ink-subtle">{countLabel(locale, skills.length)}</p>
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,440px),1fr))] gap-4">
+        {items.map((skill) => (
+          <SkillCard locale={locale} skill={skill} />
+        ))}
+      </div>
+      <Pagination
+        locale={locale}
+        current={page}
+        total={total}
+        href={(n) => (type ? paths.aiType(locale, type, n) : paths.ai(locale, n))}
+      />
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,38 @@
+---
+import Cover from '../ui/Cover.astro';
+import type { ArticleView, ImageInfo } from '../../lib/content';
+import { fallbackLang, formatDate, minRead, paths, t, topicLabel, type Locale } from '../../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  post: ArticleView;
+  cover?: ImageInfo | undefined;
+}
+
+/** The large lead article at the top of the Writing page. */
+const { locale, post, cover } = Astro.props;
+---
+
+<a
+  href={paths.article(locale, post.slug)}
+  lang={fallbackLang(post)}
+  class="flex flex-wrap items-stretch gap-x-12 gap-y-8 border-b border-t-2 border-b-rule border-t-ink py-10"
+>
+  {cover && (
+    <div class="flex-[1.2_1_440px]">
+      <Cover image={cover} sizes="(min-width: 75rem) 600px, 100vw" priority class="h-full min-h-[300px]" />
+    </div>
+  )}
+  <div class="flex min-w-0 flex-[1_1_380px] flex-col justify-center gap-4">
+    <span class="self-start bg-accent px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-on-accent">
+      {t(locale, 'writing.featured')} · {topicLabel(locale, post.topic)}
+    </span>
+    <span class="font-display text-[clamp(32px,3.6vw,48px)] font-bold leading-[1.05] tracking-[-0.03em]">
+      {post.title}
+    </span>
+    <span class="text-lg leading-relaxed text-ink-muted">{post.summary}</span>
+    <span class="text-sm text-ink-subtle">
+      {formatDate(locale, post.published_at)} · {minRead(locale, post.reading_minutes)}
+    </span>
+  </div>
+</a>

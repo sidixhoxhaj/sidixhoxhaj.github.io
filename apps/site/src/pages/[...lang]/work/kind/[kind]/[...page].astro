@@ -1,0 +1,16 @@
+---
+import WorkListing from '../../../../../components/listings/WorkListing.astro';
+import { localeFromParam } from '../../../../../lib/i18n';
+import { filteredPageParams, pageFromParam, workKinds, workPages, type ProjectKind } from '../../../../../lib/listings';
+
+/** /work/kind/ios_app/ and its later pages. */
+export async function getStaticPaths() {
+  return filteredPageParams('kind', await workKinds(), workPages);
+}
+---
+
+<WorkListing
+  locale={localeFromParam(Astro.params.lang)}
+  kind={Astro.params.kind as ProjectKind}
+  page={pageFromParam(Astro.params.page)}
+/>

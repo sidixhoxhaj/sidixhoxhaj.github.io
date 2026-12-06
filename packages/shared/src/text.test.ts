@@ -14,8 +14,8 @@ describe('countWords', () => {
     expect(countWords(md)).toBe(5);
   });
 
-  it('counts Albanian and Dutch words', () => {
-    expect(countWords('Çfarë mësova: ideeën en één café.')).toBe(6);
+  it('counts words with accents', () => {
+    expect(countWords('Größe: ideeën en één caffè.')).toBe(5);
   });
 });
 

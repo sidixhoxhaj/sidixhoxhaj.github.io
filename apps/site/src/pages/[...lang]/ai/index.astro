@@ -1,0 +1,10 @@
+---
+import AiListing from '../../../components/listings/AiListing.astro';
+import { LOCALES, langParam, localeFromParam } from '../../../lib/i18n';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang: langParam(lang) } }));
+}
+---
+
+<AiListing locale={localeFromParam(Astro.params.lang)} page={1} />

@@ -1,0 +1,13 @@
+---
+import { t, type Locale } from '../../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  show: boolean;
+}
+
+/** "Not translated yet" note under text that fell back to English. */
+const { locale, show } = Astro.props;
+---
+
+{show && <p class="text-sm text-ink-subtle">{t(locale, 'fallback.notTranslated')}</p>}

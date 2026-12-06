@@ -1,0 +1,90 @@
+---
+import { pageCount, pagePath, pageSlice } from '@sx/shared';
+import ProjectItem from '../content/ProjectItem.astro';
+import ListSearch from '../islands/ListSearch';
+import FilterLinks from '../ui/FilterLinks.astro';
+import ListToolbar from '../ui/ListToolbar.astro';
+import PageIntro from '../ui/PageIntro.astro';
+import Pagination from '../ui/Pagination.astro';
+import Base from '../../layouts/Base.astro';
+import { getImage, getSettingsText } from '../../lib/content';
+import { pageTitle, paths, t, type Locale } from '../../lib/i18n';
+import { PAGE_SIZE, workKinds, workList, type ProjectKind } from '../../lib/listings';
+import { breadcrumbs } from '../../lib/seo';
+
+interface Props {
+  locale: Locale;
+  page: number;
+  /** Only projects of this kind. */
+  kind?: ProjectKind | undefined;
+}
+
+/** The Work list, one page of it. Rendered by /work/, its later pages and the kind pages. */
+const { locale, page, kind } = Astro.props;
+const [text, projects, kinds] = await Promise.all([getSettingsText(locale), workList(locale, kind), workKinds()]);
+const total = pageCount(projects.length, PAGE_SIZE);
+const items = pageSlice(projects, page, PAGE_SIZE);
+const covers = await Promise.all(items.map((project) => getImage(project.cover_path, locale)));
+const kindLabel = (id: ProjectKind) => t(locale, `kinds.${id}`);
+const base = kind ? `/work/kind/${kind}/` : '/work/';
+const heading = kind ? `${t(locale, 'nav.work')}: ${kindLabel(kind)}` : t(locale, 'nav.work');
+const filters = [
+  { label: t(locale, 'list.all'), href: paths.work(locale), current: !kind },
+  ...kinds.map((id) => ({ label: kindLabel(id), href: paths.workKind(locale, id), current: id === kind })),
+];
+const searchItems = projects.map((project) => ({
+  title: project.name,
+  text: project.tagline,
+  meta: kindLabel(project.kind),
+  href: paths.project(locale, project.slug),
+}));
+const crumbs = [
+  { name: t(locale, 'nav.work'), path: '/work/' },
+  ...(kind ? [{ name: kindLabel(kind), path: base }] : []),
+];
+---
+
+<Base
+  locale={locale}
+  path={pagePath(base, page)}
+  title={pageTitle(locale, heading, page)}
+  description={t(locale, 'meta.workDescription')}
+  section="work"
+  jsonLd={[breadcrumbs(locale, crumbs)]}
+>
+  <PageIntro
+    locale={locale}
+    title={t(locale, 'nav.work')}
+    intro={text.workIntro}
+    fallback={text.fallbackFields.has('work_intro')}
+  />
+
+  <section class="container-page flex flex-col gap-6 pb-24">
+    <ListToolbar>
+      <ListSearch
+        client:load
+        label={t(locale, 'list.search', { list: t(locale, 'nav.work') })}
+        placeholder={t(locale, 'list.searchPlaceholder')}
+        items={searchItems}
+        listId="work-list"
+        resultsOne={t(locale, 'list.resultsOne')}
+        resultsOther={t(locale, 'list.resultsOther')}
+        noResults={t(locale, 'list.noResults')}
+      />
+      {kinds.length > 1 && <FilterLinks slot="filters" label={t(locale, 'list.filterByType')} items={filters} />}
+    </ListToolbar>
+    <div id="work-list">
+      <ul>
+        {items.map((project, i) => (
+          <ProjectItem locale={locale} project={project} cover={covers[i]} priority={page === 1 && i === 0} />
+        ))}
+      </ul>
+      <Pagination
+        locale={locale}
+        current={page}
+        total={total}
+        href={(n) => (kind ? paths.workKind(locale, kind, n) : paths.work(locale, n))}
+      />
+    </div>
+  </section>
+</Base>

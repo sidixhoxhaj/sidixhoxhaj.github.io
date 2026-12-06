@@ -138,6 +138,7 @@ export type Database = {
           end_date: string | null;
           id: string;
           sort_order: number;
+          stack: string[];
           start_date: string;
           updated_at: string;
         };
@@ -147,6 +148,7 @@ export type Database = {
           end_date?: string | null;
           id?: string;
           sort_order?: number;
+          stack?: string[];
           start_date: string;
           updated_at?: string;
         };
@@ -155,6 +157,7 @@ export type Database = {
           end_date?: string | null;
           id?: string;
           sort_order?: number;
+          stack?: string[];
           start_date?: string;
           updated_at?: string;
         };
@@ -344,6 +347,7 @@ export type Database = {
         Row: {
           allow_ai_crawlers: boolean;
           id: boolean;
+          photo_path: string | null;
           search_verification: NonNullable<Json>;
           social_links: NonNullable<Json>;
           updated_at: string;
@@ -352,6 +356,7 @@ export type Database = {
         Insert: {
           allow_ai_crawlers?: boolean;
           id?: boolean;
+          photo_path?: string | null;
           search_verification?: NonNullable<Json>;
           social_links?: NonNullable<Json>;
           updated_at?: string;
@@ -359,6 +364,7 @@ export type Database = {
         Update: {
           allow_ai_crawlers?: boolean;
           id?: boolean;
+          photo_path?: string | null;
           search_verification?: NonNullable<Json>;
           social_links?: NonNullable<Json>;
           updated_at?: string;
@@ -368,25 +374,37 @@ export type Database = {
       site_settings_translations: {
         Row: {
           about_bio_md: string;
+          ai_intro: string;
+          career_intro: string;
           intro_md: string;
           locale: Database['public']['Enums']['locale'];
           now_items: string[];
           updated_at: string;
+          work_intro: string;
+          writing_intro: string;
         };
         ComputedFields: never;
         Insert: {
           about_bio_md?: string;
+          ai_intro?: string;
+          career_intro?: string;
           intro_md?: string;
           locale: Database['public']['Enums']['locale'];
           now_items?: string[];
           updated_at?: string;
+          work_intro?: string;
+          writing_intro?: string;
         };
         Update: {
           about_bio_md?: string;
+          ai_intro?: string;
+          career_intro?: string;
           intro_md?: string;
           locale?: Database['public']['Enums']['locale'];
           now_items?: string[];
           updated_at?: string;
+          work_intro?: string;
+          writing_intro?: string;
         };
         Relationships: [];
       };
@@ -425,7 +443,7 @@ export type Database = {
     Enums: {
       article_topic: 'ai' | 'frontend' | 'growth' | 'ios';
       deploy_status: 'queued' | 'running' | 'success' | 'failed';
-      locale: 'en' | 'nl' | 'sq';
+      locale: 'en' | 'nl' | 'de' | 'it';
       project_kind: 'ios_app' | 'saas' | 'open_source' | 'client';
       publish_status: 'draft' | 'published';
     };
@@ -537,7 +555,7 @@ export const Constants = {
     Enums: {
       article_topic: ['ai', 'frontend', 'growth', 'ios'],
       deploy_status: ['queued', 'running', 'success', 'failed'],
-      locale: ['en', 'nl', 'sq'],
+      locale: ['en', 'nl', 'de', 'it'],
       project_kind: ['ios_app', 'saas', 'open_source', 'client'],
       publish_status: ['draft', 'published'],
     },

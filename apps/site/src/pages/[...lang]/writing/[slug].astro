@@ -1,0 +1,120 @@
+---
+import ArticleCard from '../../../components/content/ArticleCard.astro';
+import Byline from '../../../components/content/Byline.astro';
+import ShareBar from '../../../components/content/ShareBar.astro';
+import BackLink from '../../../components/ui/BackLink.astro';
+import Cover from '../../../components/ui/Cover.astro';
+import Fallback from '../../../components/ui/Fallback.astro';
+import SectionLabel from '../../../components/ui/SectionLabel.astro';
+import Base from '../../../layouts/Base.astro';
+import { getArticles, getImage, getSettings } from '../../../lib/content';
+import {
+  absoluteUrl,
+  fallbackLang,
+  LOCALES,
+  localePath,
+  paths,
+  t,
+  topicLabel,
+  langParam,
+  localeFromParam,
+} from '../../../lib/i18n';
+import { renderMarkdown } from '../../../lib/markdown';
+import { article as articleLd, breadcrumbs } from '../../../lib/seo';
+
+export async function getStaticPaths() {
+  const perLocale = await Promise.all(LOCALES.map(async (lang) => ({ lang, articles: await getArticles(lang) })));
+  return perLocale.flatMap(({ lang, articles }) =>
+    articles.map((post) => ({ params: { lang: langParam(lang), slug: post.slug } })),
+  );
+}
+
+const locale = localeFromParam(Astro.params.lang);
+const [articles, settings] = await Promise.all([getArticles(locale), getSettings()]);
+const post = articles.find((item) => item.slug === Astro.params.slug);
+if (!post) throw new Error(`Unknown article: ${Astro.params.slug ?? ''}`);
+const [cover, photo, html] = await Promise.all([
+  getImage(post.cover_path, locale),
+  getImage(settings.photoPath, locale),
+  renderMarkdown(post.body_md, post.lang),
+]);
+const path = `/writing/${post.slug}/`;
+const url = absoluteUrl(localePath(locale, path));
+const ogImage = absoluteUrl(`/og/${locale}/writing/${post.slug}.png`);
+const sameTopic = articles.filter((item) => item.slug !== post.slug && item.topic === post.topic);
+const more = [...sameTopic, ...articles.filter((item) => item.slug !== post.slug && item.topic !== post.topic)].slice(
+  0,
+  3,
+);
+const moreCovers = await Promise.all(more.map((item) => getImage(item.cover_path, locale)));
+const textLang = fallbackLang(post);
+---
+
+<Base
+  locale={locale}
+  path={path}
+  title={post.title}
+  description={post.meta_description}
+  section="writing"
+  ogType="article"
+  ogImage={ogImage}
+  markdownPath={localePath(locale, `/writing/${post.slug}.md`)}
+  jsonLd={[
+    articleLd({
+      locale,
+      lang: post.lang,
+      path,
+      title: post.title,
+      description: post.meta_description,
+      publishedAt: post.published_at,
+      updatedAt: post.updated_at,
+      image: cover?.src ?? ogImage,
+      wordCount: post.word_count,
+    }),
+    breadcrumbs(locale, [
+      { name: t(locale, 'nav.writing'), path: '/writing/' },
+      { name: post.title, path },
+    ]),
+  ]}
+>
+  <div>
+    <section class="container-page flex flex-col gap-6 pb-10 pt-14">
+      <BackLink href={paths.writing(locale)} label={t(locale, 'writing.backToAll')} />
+      <span class="self-start bg-accent px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-on-accent">
+        {topicLabel(locale, post.topic)}
+      </span>
+      <h1 lang={textLang} class="font-display text-article font-bold leading-[1.02] tracking-[-0.04em]">
+        {post.title}
+      </h1>
+      <p lang={textLang} class="text-[21px] leading-[1.55] text-ink-body">
+        {post.summary}
+      </p>
+      <Fallback locale={locale} show={post.fallback} />
+      <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 pt-2">
+        <Byline locale={locale} photo={photo} publishedAt={post.published_at} readingMinutes={post.reading_minutes} />
+        <ShareBar locale={locale} url={url} />
+      </div>
+    </section>
+
+    {cover && (
+      <section class="container-page pb-12 pt-4">
+        <Cover image={cover} sizes="(min-width: 70rem) 1040px, 100vw" priority class="aspect-[21/9]" />
+      </section>
+    )}
+
+    <article class="container-page pb-16">
+      <div class="prose" lang={textLang} set:html={html} />
+    </article>
+  </div>
+
+  {more.length > 0 && (
+    <section class="container-page flex flex-col gap-2 pb-24 pt-10">
+      <SectionLabel>{t(locale, 'writing.keepReading')}</SectionLabel>
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] gap-8">
+        {more.map((item, i) => (
+          <ArticleCard locale={locale} post={item} cover={moreCovers[i]} />
+        ))}
+      </div>
+    </section>
+  )}
+</Base>

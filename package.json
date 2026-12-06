@@ -18,6 +18,8 @@
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
+    "db:seed:test": "docker exec -i supabase_db_sidixhoxhaj psql -q -v ON_ERROR_STOP=1 -U postgres -d postgres < supabase/seed-test.sql",
+    "db:reset:test": "supabase db reset && pnpm db:seed:test",
     "db:types": "supabase gen types typescript --local --schema public > packages/db/src/database.types.ts && prettier --write packages/db/src/database.types.ts"
   },
   "devDependencies": {

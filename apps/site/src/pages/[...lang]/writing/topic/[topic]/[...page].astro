@@ -1,0 +1,17 @@
+---
+import type { Topic } from '@sx/shared';
+import WritingListing from '../../../../../components/listings/WritingListing.astro';
+import { localeFromParam } from '../../../../../lib/i18n';
+import { filteredPageParams, pageFromParam, writingPages, writingTopics } from '../../../../../lib/listings';
+
+/** /writing/topic/ai/ and its later pages, /writing/topic/ai/page/2/ and so on. */
+export async function getStaticPaths() {
+  return filteredPageParams('topic', await writingTopics(), writingPages);
+}
+---
+
+<WritingListing
+  locale={localeFromParam(Astro.params.lang)}
+  topic={Astro.params.topic as Topic}
+  page={pageFromParam(Astro.params.page)}
+/>

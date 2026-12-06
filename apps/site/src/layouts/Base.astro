@@ -1,14 +1,55 @@
 ---
-import { t } from '@sx/shared/i18n';
-import type { Locale } from '@sx/shared';
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/space-grotesk/latin-500.css';
+import '@fontsource/space-grotesk/latin-700.css';
+import '@fontsource/jetbrains-mono/latin-500.css';
+import displayFont from '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2?url';
 import '../styles/global.css';
+import headScript from '../scripts/head.js?raw';
+import Footer from '../components/layout/Footer.astro';
+import Header from '../components/layout/Header.astro';
+import Loader from '../components/layout/Loader.astro';
+import { getSettings, hasArticles } from '../lib/content';
+import { env } from '../lib/env';
+import { absoluteUrl, alternates, DEFAULT_LOCALE, localePath, t, type Locale } from '../lib/i18n';
+import { metaDescription, pageTitle } from '../lib/seo';
 
 interface Props {
   locale: Locale;
-  title: string;
+  /** Path without locale prefix, e.g. '/writing/my-post/'. */
+  path: string;
+  title?: string | undefined;
+  description: string;
+  section?: 'home' | 'ai' | 'writing' | 'work' | 'career' | undefined;
+  /** Absolute URL of the Open Graph image. */
+  ogImage?: string | undefined;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown>[];
+  /** Path of the Markdown copy of this page, if any. */
+  markdownPath?: string | undefined;
+  noindex?: boolean;
 }
 
-const { locale, title } = Astro.props;
+const {
+  locale,
+  path,
+  title,
+  description,
+  section,
+  ogImage = absoluteUrl('/og/default.png'),
+  ogType = 'website',
+  jsonLd = [],
+  markdownPath,
+  noindex = false,
+} = Astro.props;
+
+const [settings, showRss] = await Promise.all([getSettings(), hasArticles()]);
+const canonical = absoluteUrl(localePath(locale, path));
+const fullTitle = pageTitle(title);
+const desc = metaDescription(description);
+const ogLocales: Record<Locale, string> = { en: 'en_US', nl: 'nl_NL', de: 'de_DE', it: 'it_IT' };
 ---
 
 <!doctype html>
@@ -16,14 +57,65 @@ const { locale, title } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
+    <script is:inline set:html={headScript} />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {alternates(path).map((alt) => (
+      <link rel="alternate" hreflang={alt.locale} href={absoluteUrl(alt.href)} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={absoluteUrl(localePath(DEFAULT_LOCALE, path))} />
+    {markdownPath && <link rel="alternate" type="text/markdown" href={markdownPath} />}
+    {showRss && <link rel="alternate" type="application/rss+xml" title="Sidi Xhoxhaj" href="/rss.xml" />}
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="theme-color" content="#F6F6F3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={t(locale, 'meta.siteName')} />
+    <meta property="og:title" content={title ?? 'Sidi Xhoxhaj'} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={ogLocales[locale]} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {settings.searchVerification.google && (
+      <meta name="google-site-verification" content={settings.searchVerification.google} />
+    )}
+    {settings.searchVerification.bing && <meta name="msvalidate.01" content={settings.searchVerification.bing} />}
+    {jsonLd.map((data) => (
+      <script type="application/ld+json" set:html={JSON.stringify(data)} />
+    ))}
+    {env.cloudflareAnalyticsToken && (
+      <script
+        is:inline
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: env.cloudflareAnalyticsToken })}
+      />
+    )}
   </head>
-  <body>
-    <a href="#main" class="sr-only focus:not-sr-only">
+  <body class="flex min-h-dvh flex-col">
+    <Loader />
+    <a
+      href="#main"
+      class="sr-only z-50 rounded-card bg-ink px-4 py-3 text-bg focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+    >
       {t(locale, 'a11y.skipToContent')}
     </a>
-    <main id="main">
+    <Header locale={locale} path={path} section={section} />
+    <main id="main" class="flex-1">
       <slot />
     </main>
+    <Footer locale={locale} social={settings.social} />
   </body>
 </html>

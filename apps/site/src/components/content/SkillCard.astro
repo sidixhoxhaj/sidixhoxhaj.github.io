@@ -1,0 +1,45 @@
+---
+import Card from '../ui/Card.astro';
+import CommandLine from '../ui/CommandLine.astro';
+import { paths, skillKicker, t, type Locale } from '../../lib/i18n';
+import { installCommand, type SkillView } from '../../lib/skills';
+
+interface Props {
+  locale: Locale;
+  skill: SkillView;
+  /** `teaser`: kind, name and description; the whole card is one link (Home). `full`: title, install command and Details/GitHub links (AI Lab). */
+  variant?: 'teaser' | 'full';
+}
+
+const { locale, skill, variant = 'full' } = Astro.props;
+const href = paths.skill(locale, skill.slug);
+---
+
+{variant === 'teaser' ? (
+  <Card href={href} class="gap-2.5">
+    <span class="kicker">{skillKicker(locale, skill)}</span>
+    <span class="font-display text-[22px] font-bold">{skill.slug}</span>
+    <span class="line-clamp-3 text-[15px] leading-relaxed text-ink-muted" title={skill.description}>
+      {skill.description}
+    </span>
+  </Card>
+) : (
+  <Card as="article" padding="lg" class="gap-3">
+    <span class="kicker">{skillKicker(locale, skill)}</span>
+    <h2 class="font-display text-[26px] font-bold tracking-[-0.02em]">
+      <a href={href}>{skill.slug}</a>
+    </h2>
+    <p class="line-clamp-3 text-base leading-relaxed text-ink-muted" title={skill.description}>
+      {skill.description}
+    </p>
+    <CommandLine command={installCommand(skill)} />
+    <div class="flex flex-wrap gap-5 text-[15px] font-semibold">
+      <a href={href} class="py-2.5">
+        {t(locale, 'ai.details')}
+      </a>
+      <a href={skill.githubUrl} class="py-2.5 text-ink-muted">
+        {t(locale, 'ai.github')}
+      </a>
+    </div>
+  </Card>
+)}

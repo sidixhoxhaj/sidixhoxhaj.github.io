@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import notFoundScript from '../scripts/not-found.js?raw';
+import { DEFAULT_LOCALE, LOCALES, localePath, t } from '../lib/i18n';
+---
+
+<Base
+  locale={DEFAULT_LOCALE}
+  path="/404/"
+  title={t(DEFAULT_LOCALE, 'notFound.title')}
+  description={t(DEFAULT_LOCALE, 'notFound.body')}
+  noindex
+>
+  <section class="container-page flex flex-col gap-6 pb-32 pt-24">
+    {LOCALES.map((locale) => (
+      <div data-locale={locale} lang={locale} hidden={locale !== DEFAULT_LOCALE} class="flex flex-col gap-6">
+        <p class="display text-display" aria-hidden="true">
+          404<span class="text-accent-ink">.</span>
+        </p>
+        <h1 class="heading-section">{t(locale, 'notFound.title')}</h1>
+        <p class="max-w-[560px] text-xl leading-[1.55] text-ink-body">{t(locale, 'notFound.body')}</p>
+        <a href={localePath(locale)} class="self-start py-3 font-semibold">
+          {t(locale, 'notFound.home')} →
+        </a>
+      </div>
+    ))}
+  </section>
+  <script is:inline set:html={notFoundScript} />
+</Base>

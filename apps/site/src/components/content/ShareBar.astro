@@ -1,0 +1,21 @@
+---
+import CopyButton from '../islands/CopyButton';
+import { t, type Locale } from '../../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  /** Absolute URL of the page being shared. */
+  url: string;
+}
+
+/** Copy-link button beside the byline under an article title. */
+const { locale, url } = Astro.props;
+---
+
+<CopyButton
+  client:visible
+  text={url}
+  label={t(locale, 'writing.copyLink')}
+  copiedLabel={t(locale, 'writing.linkCopied')}
+  variant="pill"
+/>

@@ -1,0 +1,12 @@
+---
+import WritingListing from '../../../components/listings/WritingListing.astro';
+import { hasArticles } from '../../../lib/content';
+import { LOCALES, langParam, localeFromParam } from '../../../lib/i18n';
+
+/** No Writing page at all until an article is published. */
+export async function getStaticPaths() {
+  return (await hasArticles()) ? LOCALES.map((lang) => ({ params: { lang: langParam(lang) } })) : [];
+}
+---
+
+<WritingListing locale={localeFromParam(Astro.params.lang)} page={1} />

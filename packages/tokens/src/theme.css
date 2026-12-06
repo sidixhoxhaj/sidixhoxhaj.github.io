@@ -16,7 +16,11 @@
   --color-footer-ink: #f6f6f3;
   --color-footer-muted: #a1a1a1;
   --color-accent: #c8f169;
-  --color-accent-ink: #5e8a00;
+  --color-accent-ink: #4f7500;
+  --color-on-accent: #111111;
+  --color-code: #111111;
+  --color-code-ink: #f6f6f3;
+  --color-code-muted: #8a8a8a;
 
   --font-display: 'Space Grotesk', system-ui, sans-serif;
   --font-body: Inter, system-ui, sans-serif;
@@ -28,4 +32,26 @@
 
   --container-content: 1200px;
   --spacing-gutter: 40px;
+}
+
+/* Dark theme: set data-theme="dark" on <html>. Values mirror darkColors. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #121211;
+  --color-surface: #1c1c1a;
+  --color-ink: #f2f2ee;
+  --color-ink-body: #d9d9d3;
+  --color-ink-muted: #b4b4ac;
+  --color-ink-subtle: #a3a39b;
+  --color-rule: #3a3a35;
+  --color-card-border: #2c2c29;
+  --color-footer: #000000;
+  --color-footer-ink: #f2f2ee;
+  --color-footer-muted: #a1a1a1;
+  --color-accent: #c8f169;
+  --color-accent-ink: #c8f169;
+  --color-on-accent: #111111;
+  --color-code: #000000;
+  --color-code-ink: #f2f2ee;
+  --color-code-muted: #9a9a92;
 }

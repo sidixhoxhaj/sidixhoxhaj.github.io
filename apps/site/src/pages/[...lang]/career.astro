@@ -1,0 +1,45 @@
+---
+import ExperienceItem from '../../components/content/ExperienceItem.astro';
+import PageIntro from '../../components/ui/PageIntro.astro';
+import SectionLabel from '../../components/ui/SectionLabel.astro';
+import Base from '../../layouts/Base.astro';
+import { getExperience, getImage, getSettings, getSettingsText } from '../../lib/content';
+import { LOCALES, t, langParam, localeFromParam } from '../../lib/i18n';
+import { breadcrumbs, person } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang: langParam(lang) } }));
+}
+
+const locale = localeFromParam(Astro.params.lang);
+const [settings, text, experience] = await Promise.all([getSettings(), getSettingsText(locale), getExperience(locale)]);
+const photo = await getImage(settings.photoPath, locale);
+---
+
+<Base
+  locale={locale}
+  path="/career/"
+  title={t(locale, 'nav.career')}
+  description={t(locale, 'meta.careerDescription')}
+  section="career"
+  jsonLd={[
+    person(settings.social, photo?.src),
+    breadcrumbs(locale, [{ name: t(locale, 'nav.career'), path: '/career/' }]),
+  ]}
+>
+  <PageIntro
+    locale={locale}
+    title={t(locale, 'nav.career')}
+    intro={text.careerIntro}
+    fallback={text.fallbackFields.has('career_intro')}
+  />
+
+  <section class="container-page pb-24">
+    <SectionLabel>{t(locale, 'career.experience')}</SectionLabel>
+    <ul>
+      {experience.map((role) => (
+        <ExperienceItem locale={locale} role={role} />
+      ))}
+    </ul>
+  </section>
+</Base>

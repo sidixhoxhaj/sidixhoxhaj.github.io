@@ -1,0 +1,148 @@
+{
+  "nav": {
+    "main": "Hauptmenü",
+    "home": "Start",
+    "ai": "AI Lab",
+    "writing": "Artikel",
+    "work": "Projekte",
+    "career": "Karriere",
+    "menu": "Menü",
+    "close": "Schließen"
+  },
+  "a11y": {
+    "skipToContent": "Zum Inhalt springen",
+    "newTab": "(öffnet in neuem Tab)"
+  },
+  "language": {
+    "menuLabel": "Sprache: {language}"
+  },
+  "theme": {
+    "toDark": "Zum dunklen Design wechseln",
+    "toLight": "Zum hellen Design wechseln"
+  },
+  "meta": {
+    "siteName": "Sidi Xhoxhaj",
+    "homeDescription": "Sidi Xhoxhaj, Frontend Engineer in Haarlem. Artikel über Frontend, Growth und KI, Open-Source-AI-Skills und -Agents und die Produkte, die ich baue.",
+    "aiDescription": "Open-Source-AI-Skills, -Agents und MCP-Server von Sidi Xhoxhaj, bereit zur Installation in Claude Code und anderen Coding-Agents.",
+    "writingDescription": "Artikel von Sidi Xhoxhaj über Frontend-Entwicklung, Growth-Experimente, iOS und das Bauen mit KI.",
+    "workDescription": "Produkte und Nebenprojekte, die Sidi Xhoxhaj von Anfang bis Ende gestaltet und baut: iOS-Apps, SaaS und Open Source.",
+    "careerDescription": "Karriere von Sidi Xhoxhaj: Senior Frontend Engineer in den Niederlanden. Stationen, Ergebnisse und die Tools, die ich nutze."
+  },
+  "footer": {
+    "ctaStart": "Sag Hallo auf",
+    "ctaOr": "oder",
+    "social": "Social Media",
+    "copyright": "© {year} Sidi Xhoxhaj",
+    "privacy": "Nur cookielose Cloudflare Web Analytics: keine Cookies, keine personenbezogenen Daten."
+  },
+  "fallback": {
+    "notTranslated": "Noch nicht übersetzt. Die englische Version wird angezeigt."
+  },
+  "home": {
+    "title": "Hallo, ich bin Sidi.",
+    "now": "Aktuell",
+    "writingIntro": "Notizen zu Frontend, Growth-Experimenten und dem Bauen mit KI.",
+    "allArticles": "Alle Artikel →",
+    "aiTitle": "AI Lab",
+    "aiIntro": "Open Source und bereit für dein eigenes Setup.",
+    "browseLibrary": "Zur Bibliothek →",
+    "allWork": "Alle Projekte →",
+    "articlesOne": "{count} Artikel",
+    "articlesOther": "{count} Artikel",
+    "projectsOne": "{count} Projekt",
+    "projectsOther": "{count} Projekte"
+  },
+  "ai": {
+    "countOne": "{count} Eintrag",
+    "countOther": "{count} Einträge",
+    "viewOnGitHub": "Auf GitHub ansehen ↗",
+    "details": "Details →",
+    "github": "GitHub ↗",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "backToAll": "← AI Lab",
+    "whatItDoes": "Was es macht",
+    "examplePrompts": "Beispiel-Prompts",
+    "whatsInside": "Was drin ist",
+    "related": "Verwandt",
+    "metaType": "Typ",
+    "metaCategory": "Kategorie",
+    "metaUpdated": "Aktualisiert",
+    "metaLicense": "Lizenz",
+    "typeSkill": "Skill",
+    "typeAgent": "Agent",
+    "typeMcp": "MCP-Server",
+    "mcpConfig": "Füge das deiner MCP-Client-Konfiguration hinzu:",
+    "relatedArticle": "Artikel: {title}",
+    "filterSkill": "Skills",
+    "filterAgent": "Agents",
+    "filterMcp": "MCP-Server"
+  },
+  "writing": {
+    "featured": "Empfohlen",
+    "filterLabel": "Nach Thema filtern",
+    "minRead": "{minutes} Min. Lesezeit",
+    "backToAll": "← Alle Artikel",
+    "copyLink": "Link kopieren",
+    "linkCopied": "Link kopiert",
+    "keepReading": "Weiterlesen"
+  },
+  "topics": {
+    "ai": "KI",
+    "frontend": "Frontend",
+    "growth": "Growth",
+    "ios": "iOS"
+  },
+  "work": {
+    "projects": "Projekte",
+    "viewProject": "Projekt ansehen →",
+    "backToAll": "← Alle Projekte",
+    "appStore": "App Store",
+    "github": "GitHub",
+    "liveSite": "Website",
+    "images": "Projektbilder",
+    "carousel": "Karussell",
+    "previousImage": "Vorheriges Bild",
+    "nextImage": "Nächstes Bild",
+    "goToImage": "Zu Bild {n}",
+    "slideLabel": "Bild {n} von {total}",
+    "idea": "Die Idee",
+    "role": "Meine Rolle",
+    "next": "Wie es weitergeht",
+    "keyFeatures": "Wichtigste Funktionen",
+    "moreProjects": "Weitere Projekte",
+    "previousProject": "Vorheriges Projekt",
+    "nextProject": "Nächstes Projekt"
+  },
+  "kinds": {
+    "ios_app": "iOS-App",
+    "saas": "SaaS",
+    "open_source": "Open Source",
+    "client": "Kundenprojekt"
+  },
+  "career": {
+    "experience": "Berufserfahrung",
+    "stack": "Stack",
+    "present": "heute"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "body": "Diese Seite gibt es nicht oder sie wurde verschoben.",
+    "home": "Zur Startseite"
+  },
+  "pagination": {
+    "label": "Seiten",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "page": "Seite {page}"
+  },
+  "list": {
+    "all": "Alle",
+    "search": "In {list} suchen",
+    "searchPlaceholder": "Suchen…",
+    "resultsOne": "{count} Ergebnis",
+    "resultsOther": "{count} Ergebnisse",
+    "noResults": "Keine Treffer für „{query}“.",
+    "filterByType": "Nach Typ filtern"
+  }
+}

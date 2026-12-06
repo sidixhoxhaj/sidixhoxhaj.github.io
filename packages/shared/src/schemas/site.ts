@@ -1,5 +1,14 @@
 import { z } from 'zod';
-import { dateSchema, localeSchema, slugSchema, timestampSchema, urlSchema, uuidSchema } from './common';
+import { TECH_KEYS } from '../tech';
+import {
+  dateSchema,
+  localeSchema,
+  mediaPathSchema,
+  slugSchema,
+  timestampSchema,
+  urlSchema,
+  uuidSchema,
+} from './common';
 
 export const skillOverrideSchema = z.object({
   slug: slugSchema,
@@ -15,6 +24,7 @@ export const experienceSchema = z.object({
   start_date: dateSchema,
   end_date: dateSchema.nullable(),
   sort_order: z.number().int(),
+  stack: z.array(z.enum(TECH_KEYS)),
   updated_at: timestampSchema,
 });
 
@@ -42,14 +52,20 @@ export const siteSettingsSchema = z.object({
   social_links: socialLinksSchema,
   allow_ai_crawlers: z.boolean(),
   search_verification: searchVerificationSchema,
+  photo_path: mediaPathSchema.nullable(),
   updated_at: timestampSchema,
 });
 
+/** Per-locale site text: Home intro, Now list, Career bio and page intros. */
 export const siteSettingsTranslationSchema = z.object({
   locale: localeSchema,
   intro_md: z.string(),
   now_items: z.array(z.string()),
   about_bio_md: z.string(),
+  ai_intro: z.string(),
+  writing_intro: z.string(),
+  work_intro: z.string(),
+  career_intro: z.string(),
   updated_at: timestampSchema,
 });
 

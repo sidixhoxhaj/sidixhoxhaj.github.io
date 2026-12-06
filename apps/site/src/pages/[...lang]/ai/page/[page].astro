@@ -1,0 +1,11 @@
+---
+import AiListing from '../../../../components/listings/AiListing.astro';
+import { localeFromParam } from '../../../../lib/i18n';
+import { aiPages, laterPageParams } from '../../../../lib/listings';
+
+export async function getStaticPaths() {
+  return laterPageParams(await aiPages());
+}
+---
+
+<AiListing locale={localeFromParam(Astro.params.lang)} page={Number(Astro.params.page)} />

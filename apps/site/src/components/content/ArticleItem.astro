@@ -1,0 +1,37 @@
+---
+import type { ArticleView } from '../../lib/content';
+import { fallbackLang, formatDate, minRead, paths, topicLabel, type Locale } from '../../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  post: ArticleView;
+  /** `compact`: date, title and summary stacked (Home). `row`: date, text and topic in columns (Writing). */
+  variant?: 'compact' | 'row';
+}
+
+/** One article in a list. Renders its own <li>. */
+const { locale, post, variant = 'row' } = Astro.props;
+const href = paths.article(locale, post.slug);
+const lang = fallbackLang(post);
+---
+
+<li class="border-t border-rule">
+  {variant === 'compact' ? (
+    <a href={href} lang={lang} class="flex flex-col gap-2 py-7">
+      <span class="text-[13px] text-ink-subtle">
+        {formatDate(locale, post.published_at)} · {minRead(locale, post.reading_minutes)}
+      </span>
+      <span class="font-display text-[28px] font-bold leading-[1.2] tracking-[-0.02em]">{post.title}</span>
+      <span class="text-base leading-relaxed text-ink-muted">{post.summary}</span>
+    </a>
+  ) : (
+    <a href={href} lang={lang} class="flex flex-wrap gap-x-12 gap-y-2 py-7">
+      <span class="flex-[0_0_160px] pt-1.5 text-sm text-ink-subtle">{formatDate(locale, post.published_at)}</span>
+      <span class="flex min-w-0 flex-[999_1_520px] flex-col gap-2">
+        <span class="font-display text-[26px] font-bold leading-[1.2] tracking-[-0.02em]">{post.title}</span>
+        <span class="text-base leading-relaxed text-ink-muted">{post.summary}</span>
+      </span>
+      <span class="kicker flex-[0_0_120px] pt-2 text-ink-muted">{topicLabel(locale, post.topic)}</span>
+    </a>
+  )}
+</li>

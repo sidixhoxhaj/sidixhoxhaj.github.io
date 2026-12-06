@@ -1,0 +1,30 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageInfo } from '../../lib/content';
+
+interface Props {
+  image: ImageInfo;
+  /** Rendered width in CSS pixels; also the `sizes` hint. */
+  width: number;
+}
+
+/**
+ * The personal photo, shown whole: no crop and no frame, so a cut-out (transparent) photo keeps its own shape.
+ * Formats keep transparency (AVIF, WebP, PNG fallback); the lime offset shadow follows that shape.
+ */
+const { image, width } = Astro.props;
+---
+
+<Picture
+  src={image.src}
+  width={image.width}
+  height={image.height}
+  alt={image.alt}
+  formats={['avif', 'webp']}
+  fallbackFormat="png"
+  widths={[width, width * 2].filter((w) => w <= image.width)}
+  sizes={`${width}px`}
+  loading="eager"
+  fetchpriority="high"
+  class="h-auto w-full object-contain drop-shadow-[16px_16px_0_var(--color-accent)]"
+/>

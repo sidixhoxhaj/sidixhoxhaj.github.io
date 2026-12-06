@@ -1,0 +1,15 @@
+---
+import type { HTMLTag } from 'astro/types';
+
+interface Props {
+  as?: HTMLTag;
+  class?: string;
+}
+
+/** Small uppercase label under a heavy rule that opens a page section ("Experience", "Key features"). */
+const { as: Tag = 'h2', class: className } = Astro.props;
+---
+
+<Tag class:list={['eyebrow border-t-2 border-ink pt-5', className]}>
+  <slot />
+</Tag>

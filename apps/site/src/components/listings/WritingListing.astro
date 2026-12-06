@@ -1,0 +1,102 @@
+---
+import type { Topic } from '@sx/shared';
+import ArticleItem from '../content/ArticleItem.astro';
+import FeaturedArticle from '../content/FeaturedArticle.astro';
+import ListSearch from '../islands/ListSearch';
+import FilterLinks from '../ui/FilterLinks.astro';
+import ListToolbar from '../ui/ListToolbar.astro';
+import PageIntro from '../ui/PageIntro.astro';
+import Pagination from '../ui/Pagination.astro';
+import Base from '../../layouts/Base.astro';
+import { getImage, getSettingsText } from '../../lib/content';
+import { formatDate, pageTitle, paths, t, topicLabel, type Locale } from '../../lib/i18n';
+import { PAGE_SIZE, writingList, writingTopics } from '../../lib/listings';
+import { breadcrumbs } from '../../lib/seo';
+import { pageCount, pagePath, pageSlice } from '@sx/shared';
+
+interface Props {
+  locale: Locale;
+  page: number;
+  /** Only articles on this topic; without it, all articles with the featured one on top of page 1. */
+  topic?: Topic | undefined;
+}
+
+/** The Writing list, one page of it. Rendered by /writing/, its later pages and the topic pages. */
+const { locale, page, topic } = Astro.props;
+const [text, list, topics] = await Promise.all([getSettingsText(locale), writingList(locale, topic), writingTopics()]);
+const total = pageCount(list.items.length, PAGE_SIZE);
+const items = pageSlice(list.items, page, PAGE_SIZE);
+const featured = page === 1 ? list.featured : undefined;
+const featuredCover = featured ? await getImage(featured.cover_path, locale) : undefined;
+const base = topic ? `/writing/topic/${topic}/` : '/writing/';
+const heading = topic ? `${t(locale, 'nav.writing')}: ${topicLabel(locale, topic)}` : t(locale, 'nav.writing');
+const filters = [
+  { label: t(locale, 'list.all'), href: paths.writing(locale), current: !topic },
+  ...topics.map((id) => ({
+    label: topicLabel(locale, id),
+    href: paths.writingTopic(locale, id),
+    current: id === topic,
+  })),
+];
+const searchItems = [...(list.featured ? [list.featured] : []), ...list.items].map((post) => ({
+  title: post.title,
+  text: post.summary,
+  meta: `${topicLabel(locale, post.topic)} · ${formatDate(locale, post.published_at)}`,
+  href: paths.article(locale, post.slug),
+}));
+const crumbs = [
+  { name: t(locale, 'nav.writing'), path: '/writing/' },
+  ...(topic ? [{ name: topicLabel(locale, topic), path: base }] : []),
+];
+---
+
+<Base
+  locale={locale}
+  path={pagePath(base, page)}
+  title={pageTitle(locale, heading, page)}
+  description={t(locale, 'meta.writingDescription')}
+  section="writing"
+  jsonLd={[breadcrumbs(locale, crumbs)]}
+>
+  <PageIntro
+    locale={locale}
+    title={t(locale, 'nav.writing')}
+    intro={text.writingIntro}
+    fallback={text.fallbackFields.has('writing_intro')}
+  />
+
+  {featured && (
+    <section class="container-page">
+      <FeaturedArticle locale={locale} post={featured} cover={featuredCover} />
+    </section>
+  )}
+
+  <section class="container-page flex flex-col gap-6 pb-24 pt-12">
+    <ListToolbar>
+      <ListSearch
+        client:load
+        label={t(locale, 'list.search', { list: t(locale, 'nav.writing') })}
+        placeholder={t(locale, 'list.searchPlaceholder')}
+        items={searchItems}
+        listId="writing-list"
+        resultsOne={t(locale, 'list.resultsOne')}
+        resultsOther={t(locale, 'list.resultsOther')}
+        noResults={t(locale, 'list.noResults')}
+      />
+      {topics.length > 1 && <FilterLinks slot="filters" label={t(locale, 'writing.filterLabel')} items={filters} />}
+    </ListToolbar>
+    <div id="writing-list">
+      <ul>
+        {items.map((post) => (
+          <ArticleItem locale={locale} post={post} />
+        ))}
+      </ul>
+      <Pagination
+        locale={locale}
+        current={page}
+        total={total}
+        href={(n) => (topic ? paths.writingTopic(locale, topic, n) : paths.writing(locale, n))}
+      />
+    </div>
+  </section>
+</Base>

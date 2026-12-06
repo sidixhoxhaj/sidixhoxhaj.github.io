@@ -32,10 +32,11 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm build
+      # The site build reads Supabase, so it runs in the database job below.
+      - run: pnpm turbo run build --filter=!@sx/site
 
   database:
-    name: Database access rules
+    name: Database rules, site build and smoke tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -58,8 +59,29 @@ jobs:
           pnpm db:types
           git diff --exit-code -- packages/db/src/database.types.ts
 
+      # Example article and project (plus drafts) that the tests check against.
+      - name: Load test content
+        run: pnpm db:seed:test
+
       - name: Access rule tests
         run: pnpm test:db
+
+      - name: Point the site at the local stack
+        run: |
+          pnpm exec supabase status -o env --override-name api.url=SUPABASE_URL --override-name auth.anon_key=SUPABASE_ANON_KEY \
+            | grep -E '^(SUPABASE_URL|SUPABASE_ANON_KEY)=' | tr -d '"' >> "$GITHUB_ENV"
+
+      # Build with the test skill in apps/site/tests/fixtures, not the real ai-lab repo.
+      - name: Build the site
+        run: pnpm --filter @sx/site build
+        env:
+          SKILLS_FIXTURES: '1'
+
+      - name: Install Playwright
+        run: pnpm --filter @sx/site exec playwright install --with-deps chromium
+
+      - name: Smoke tests
+        run: pnpm --filter @sx/site test:e2e
 
       - name: Stop Supabase
         if: always()

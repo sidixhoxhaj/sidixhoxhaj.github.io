@@ -1,0 +1,123 @@
+---
+import ArticleItem from '../../components/content/ArticleItem.astro';
+import ProjectItem from '../../components/content/ProjectItem.astro';
+import SkillCard from '../../components/content/SkillCard.astro';
+import Portrait from '../../components/ui/Portrait.astro';
+import Fallback from '../../components/ui/Fallback.astro';
+import TeaserSection from '../../components/ui/TeaserSection.astro';
+import Base from '../../layouts/Base.astro';
+import { getArticles, getImage, getProjects, getSettings, getSettingsText } from '../../lib/content';
+import {
+  articleCountLabel,
+  countLabel,
+  langParam,
+  localeFromParam,
+  LOCALES,
+  paths,
+  projectCountLabel,
+  t,
+} from '../../lib/i18n';
+import { renderInline } from '../../lib/inline';
+import { renderMarkdown } from '../../lib/markdown';
+import { person } from '../../lib/seo';
+import { getSkills } from '../../lib/skills';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang: langParam(lang) } }));
+}
+
+const locale = localeFromParam(Astro.params.lang);
+const [settings, text, articles, projects, skills] = await Promise.all([
+  getSettings(),
+  getSettingsText(locale),
+  getArticles(locale),
+  getProjects(locale),
+  getSkills(),
+]);
+const photo = await getImage(settings.photoPath, locale);
+const intro = await renderMarkdown(text.intro, locale);
+const now = await Promise.all(text.now.map((item) => renderInline(item, locale)));
+const featuredSkills = (skills.some((s) => s.featured) ? skills.filter((s) => s.featured) : skills).slice(0, 2);
+---
+
+<Base
+  locale={locale}
+  path="/"
+  description={t(locale, 'meta.homeDescription')}
+  section="home"
+  jsonLd={[person(settings.social, photo?.src)]}
+>
+  <section class="container-page flex flex-wrap items-center gap-14 pb-20 pt-16 sm:pt-24">
+    <div class="flex min-w-0 flex-[999_1_600px] flex-col gap-8">
+      <h1 class="display text-display">{t(locale, 'home.title')}</h1>
+      <div
+        class="flex flex-col gap-5 text-[22px] leading-[1.55] text-ink-body [&_em]:highlight [&_em]:not-italic [&_strong]:font-semibold [&_strong]:highlight [&>p:first-child]:text-ink"
+        set:html={intro}
+      />
+      <Fallback locale={locale} show={text.fallbackFields.has('intro_md')} />
+    </div>
+    {photo && (
+      <div class="mx-auto w-full max-w-[356px] flex-[0_1_356px] pb-4 pr-4">
+        <Portrait image={photo} width={340} />
+      </div>
+    )}
+  </section>
+
+  {now.length > 0 && (
+    <section aria-label={t(locale, 'home.now')} class="container-page">
+      <div class="flex flex-wrap gap-x-12 gap-y-4 border-b border-t-2 border-b-rule border-t-ink py-7">
+        <p class="eyebrow flex-[0_0_120px]">{t(locale, 'home.now')}</p>
+        <ul class="grid flex-[999_1_600px] grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-x-8 gap-y-4 text-base leading-[1.55] text-ink-body [&_strong]:text-ink">
+          {now.map((item) => (
+            <li set:html={item} />
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {articles.length > 0 && (
+    <TeaserSection
+      title={t(locale, 'nav.writing')}
+      count={articleCountLabel(locale, articles.length)}
+      intro={t(locale, 'home.writingIntro')}
+      link={{ href: paths.writing(locale), label: t(locale, 'home.allArticles') }}
+      class="pb-12 pt-24"
+    >
+      <ul>
+        {articles.slice(0, 3).map((post) => (
+          <ArticleItem locale={locale} post={post} variant="compact" />
+        ))}
+      </ul>
+    </TeaserSection>
+  )}
+
+  <TeaserSection
+    title={t(locale, 'home.aiTitle')}
+    count={countLabel(locale, skills.length)}
+    intro={t(locale, 'home.aiIntro')}
+    link={{ href: paths.ai(locale), label: t(locale, 'home.browseLibrary') }}
+    class="py-12"
+  >
+    <div class="flex flex-col gap-4">
+      {featuredSkills.map((skill) => (
+        <SkillCard locale={locale} skill={skill} variant="teaser" />
+      ))}
+    </div>
+  </TeaserSection>
+
+  {projects.length > 0 && (
+    <TeaserSection
+      title={t(locale, 'nav.work')}
+      count={projectCountLabel(locale, projects.length)}
+      link={{ href: paths.work(locale), label: t(locale, 'home.allWork') }}
+      class="pb-24 pt-12"
+    >
+      <ul>
+        {projects.slice(0, 3).map((project) => (
+          <ProjectItem locale={locale} project={project} variant="compact" />
+        ))}
+      </ul>
+    </TeaserSection>
+  )}
+</Base>

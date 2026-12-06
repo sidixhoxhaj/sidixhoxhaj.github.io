@@ -1,0 +1,10 @@
+---
+interface Props {
+  command: string;
+}
+
+/** One-line install command on cards. The full copyable version is InstallBox. */
+const { command } = Astro.props;
+---
+
+<code class="mt-1 truncate rounded-card bg-code px-3.5 py-3 font-mono text-xs text-code-ink">{command}</code>

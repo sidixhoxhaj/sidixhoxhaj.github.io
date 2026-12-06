@@ -1,0 +1,28 @@
+---
+import CopyButton from '../islands/CopyButton';
+import ButtonLink from '../ui/ButtonLink.astro';
+import { t, type Locale } from '../../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  command: string;
+  githubUrl?: string | undefined;
+}
+
+/** Copyable install command with an optional "View on GitHub" button. */
+const { locale, command, githubUrl } = Astro.props;
+---
+
+<div class="flex flex-wrap items-stretch gap-3">
+  <div class="flex min-w-0 flex-[0_1_560px] items-center gap-3 rounded-button bg-code py-1.5 pl-[18px] pr-1.5 text-code-ink">
+    <code class="min-w-0 flex-auto truncate font-mono text-sm">
+      <span class="text-code-muted">$</span> {command}
+    </code>
+    <CopyButton client:visible text={command} label={t(locale, 'ai.copy')} copiedLabel={t(locale, 'ai.copied')} />
+  </div>
+  {githubUrl && (
+    <ButtonLink href={githubUrl} size="lg">
+      {t(locale, 'ai.viewOnGitHub')}
+    </ButtonLink>
+  )}
+</div>

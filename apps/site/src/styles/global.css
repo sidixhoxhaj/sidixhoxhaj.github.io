@@ -1,8 +1,484 @@
 @import 'tailwindcss';
 @import '@sx/tokens/theme.css';
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  /* Display sizes from the design, with a smaller floor so titles fit at 375px. */
+  --text-display: clamp(2.75rem, 8vw, 7rem);
+  --text-display-sm: clamp(2.5rem, 6.5vw, 5.5rem);
+  --text-article: clamp(2.25rem, 5.5vw, 4.25rem);
+}
+
 @layer base {
+  /* Tailwind v4 leaves buttons on the default arrow; show the hand like links do. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
   body {
     @apply bg-bg font-body text-ink antialiased;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  .footer :focus-visible {
+    outline-color: var(--color-footer-ink);
+  }
+  h1 {
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+}
+
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--container-content);
+  padding-inline: 1.25rem;
+  @media (width >= 40rem) {
+    padding-inline: var(--spacing-gutter);
+  }
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+@utility eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+@utility highlight {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  padding-inline: 0.25rem;
+  box-decoration-break: clone;
+}
+
+/* Article body (Markdown) */
+.prose {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  font-size: 1.1875rem;
+  line-height: 1.75;
+  color: var(--color-ink-body);
+  overflow-wrap: break-word;
+}
+.prose > * {
+  margin: 0;
+}
+.prose h2,
+.prose h3 {
+  margin-top: 1rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+.prose h2 {
+  font-size: 2rem;
+}
+.prose h3 {
+  font-size: 1.5rem;
+}
+.prose a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--color-accent-ink);
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.5rem;
+}
+.prose ul {
+  list-style: disc;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose pre {
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius-card);
+  background: var(--color-code);
+  color: var(--color-code-ink);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+.prose :not(pre) > code {
+  padding: 0.1em 0.35em;
+  border-radius: 3px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-card-border);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+.prose blockquote {
+  margin-block: 0.5rem;
+  padding: 0.25rem 0 0.25rem 1.5rem;
+  border-left: 4px solid var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+.prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-card);
+}
+
+/* ::skill card inside articles */
+.skill-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  border: 1px solid var(--color-card-border);
+  text-decoration: none !important;
+}
+.skill-card-name {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.skill-card-desc {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-ink-muted);
+}
+
+/* First-visit loader: shown only when the head script adds .intro to <html>. */
+.loader {
+  display: none;
+}
+.intro .loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  background: #0a0a0a;
+  color: #f2f2ee;
+  animation: loader-out 0.3s ease-in 1.6s forwards;
+}
+.loader-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  letter-spacing: -0.02em;
+  white-space: pre;
+}
+.loader-dot {
+  color: #c8f169;
+}
+.loader-caret {
+  display: inline-block;
+  width: 3px;
+  height: 0.9em;
+  margin-left: 2px;
+  vertical-align: -0.08em;
+  background: #c8f169;
+  animation: caret-blink 0.5s steps(1) 1.05s infinite;
+}
+.loader-bar {
+  width: 8rem;
+  height: 2px;
+  background: #232321;
+  overflow: hidden;
+}
+.loader-bar::after {
+  content: '';
+  display: block;
+  height: 100%;
+  background: #c8f169;
+  transform-origin: left;
+  animation: loader-progress 1.2s cubic-bezier(0.3, 0.6, 0.4, 1) forwards;
+}
+@keyframes loader-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes loader-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Tech icons (src/icons/tech): cut-outs take the page colour, secondary shapes a lighter tone. */
+.tech-icon .tech-cut {
+  fill: var(--color-bg);
+}
+.tech-icon .tech-tone {
+  fill: currentColor;
+  opacity: 0.45;
+}
+
+/* Section and block headings shared by every page. */
+@utility heading-section {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+@utility heading-block {
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+@utility kicker {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-subtle);
+}
+
+/*
+ * Link whose lime underline draws in from the left on hover or focus, while an arrow slides in.
+ * Markup: <a class="link-draw"><span class="link-text">Label</span><span class="link-arrow">↗</span></a>.
+ * Inside a sentence, add `link-arrow-inline` to the arrow. For an arrow that always shows, use
+ * <span class="link-arrow-loop"><span>↗</span></span> instead.
+ * The underline sits on the text, so padding on the link (for touch targets) does not move it.
+ */
+@utility link-draw {
+  /* Dark green on the light page, lime in dark mode; the footer sets lime (see Footer.astro). */
+  --link-accent: var(--color-accent-ink);
+
+  & .link-text {
+    background-image: linear-gradient(var(--link-accent), var(--link-accent));
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0% 2px;
+    padding-bottom: 4px;
+    transition: background-size 300ms ease;
+  }
+
+  & .link-arrow {
+    display: inline-block;
+    margin-left: 0.25em;
+    opacity: 0;
+    transform: translate(-6px, 4px);
+    transition:
+      opacity 200ms ease,
+      transform 300ms ease;
+  }
+
+  &:hover .link-text,
+  &:focus-visible .link-text {
+    background-size: 100% 2px;
+  }
+
+  &:hover .link-arrow,
+  &:focus-visible .link-arrow {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Inside running text: the arrow takes no space until it appears, so words don't sit apart. */
+  & .link-arrow-inline {
+    width: 0;
+    margin-left: 0;
+    overflow: hidden;
+    vertical-align: -0.3em;
+    font-size: 0.7em;
+    transition:
+      width 300ms ease,
+      opacity 200ms ease,
+      transform 300ms ease;
+  }
+
+  &:hover .link-arrow-inline,
+  &:focus-visible .link-arrow-inline {
+    width: 1.25em;
+  }
+
+  /*
+   * Always-visible arrow: on hover it leaves to the top right and comes back in the accent colour from the bottom left.
+   */
+  & .link-arrow-loop {
+    display: inline-block;
+    margin-left: 0.25em;
+    overflow: hidden;
+    vertical-align: bottom;
+  }
+
+  & .link-arrow-loop > span {
+    display: inline-block;
+  }
+
+  &:hover .link-arrow-loop > span,
+  &:focus-visible .link-arrow-loop > span {
+    animation: link-arrow-loop 500ms ease-in-out forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & .link-text,
+    & .link-arrow,
+    & .link-arrow-inline {
+      transition: none;
+    }
+    &:hover .link-arrow-loop > span,
+    &:focus-visible .link-arrow-loop > span {
+      animation: none;
+      color: var(--link-accent);
+    }
+  }
+}
+
+@keyframes link-arrow-loop {
+  0% {
+    transform: none;
+  }
+  45% {
+    transform: translate(110%, -110%);
+  }
+  46% {
+    transform: translate(-110%, 110%);
+    color: var(--link-accent);
+  }
+  100% {
+    transform: none;
+    color: var(--link-accent);
+  }
+}
+
+/* Copy-link button: the button gives a small press, the check mark pops in and draws itself. */
+.copy-pill[data-copied] {
+  animation: copy-press 300ms ease-out;
+}
+
+.copy-pill[data-copied] .copy-pill-icon {
+  animation: copy-pop 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.copy-pill[data-copied] .copy-pill-icon path {
+  stroke-dasharray: 24;
+  animation: copy-draw 350ms ease-out 100ms both;
+}
+
+@keyframes copy-press {
+  40% {
+    transform: scale(0.94);
+  }
+}
+
+@keyframes copy-pop {
+  from {
+    transform: scale(0.4) rotate(-20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes copy-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy-pill[data-copied],
+  .copy-pill[data-copied] .copy-pill-icon,
+  .copy-pill[data-copied] .copy-pill-icon path {
+    animation: none;
+  }
+}
+
+/*
+ * Phone menu open: hide the page under it. iOS Safari shows page content behind its floating
+ * toolbar even under a full-screen fixed panel, so only the plain background may be left there.
+ */
+html.menu-open body {
+  background: var(--color-bg);
+}
+
+html.menu-open main,
+html.menu-open footer {
+  visibility: hidden;
+}
+
+/* Phone menu: the panel fades in and its links rise in one after another. */
+.mobile-menu {
+  animation: mobile-menu-in 200ms ease-out;
+}
+
+.mobile-menu-item {
+  animation: mobile-menu-item-in 350ms ease-out both;
+}
+
+.mobile-menu-item:nth-child(2) {
+  animation-delay: 40ms;
+}
+.mobile-menu-item:nth-child(3) {
+  animation-delay: 80ms;
+}
+.mobile-menu-item:nth-child(4) {
+  animation-delay: 120ms;
+}
+.mobile-menu-item:nth-child(5) {
+  animation-delay: 160ms;
+}
+
+@keyframes mobile-menu-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes mobile-menu-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu,
+  .mobile-menu-item {
+    animation: none;
   }
 }

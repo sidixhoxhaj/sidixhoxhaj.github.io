@@ -14,7 +14,8 @@ const anon = createClient<Database>(env.url, env.anonKey, options);
 
 const DRAFT_ARTICLE_ID = 'a271c1e0-0000-4000-8000-000000000003';
 const DRAFT_PROJECT_ID = '9a0e0000-0000-4000-8000-000000000003';
-const PUBLISHED_ARTICLE_SLUG = 'seed-english-only-article';
+// Created by the tests themselves, so they do not depend on what the seed publishes.
+const PUBLISHED_ARTICLE_SLUG = `rls-published-${randomUUID()}`;
 
 const createdUsers: string[] = [];
 const password = `Local-Test-${randomUUID()}-A1`;
@@ -48,6 +49,17 @@ async function passTwoFactor(client: Client): Promise<void> {
 function newArticle() {
   return { slug: `rls-${randomUUID()}`, topic: 'ai' as const };
 }
+
+beforeAll(async () => {
+  const { error } = await service.from('articles').insert({
+    slug: PUBLISHED_ARTICLE_SLUG,
+    topic: 'ai',
+    status: 'published',
+    published_at: new Date().toISOString(),
+    last_published_at: new Date().toISOString(),
+  });
+  if (error) throw error;
+});
 
 afterAll(async () => {
   await service.from('articles').delete().like('slug', 'rls-%');
@@ -104,11 +116,11 @@ describe('anonymous visitor', () => {
   it('cannot insert into any content table', async () => {
     const attempts = await Promise.all([
       anon.from('articles').insert(newArticle()),
-      anon.from('article_translations').insert({ article_id: DRAFT_ARTICLE_ID, locale: 'sq' }),
+      anon.from('article_translations').insert({ article_id: DRAFT_ARTICLE_ID, locale: 'de' }),
       anon.from('projects').insert({ slug: `rls-${randomUUID()}`, kind: 'saas' }),
       anon.from('experience').insert({ company: 'RLS', start_date: '2020-01-01' }),
       anon.from('skill_overrides').insert({ slug: `rls-${randomUUID()}` }),
-      anon.from('site_settings_translations').upsert({ locale: 'sq', intro_md: 'x' }),
+      anon.from('site_settings_translations').upsert({ locale: 'de', intro_md: 'x' }),
       anon.from('media').insert({ path: `2026/12/${randomUUID()}.png` }),
       anon.from('redirects').insert({ from_path: '/writing/rls-a/', to_path: '/writing/rls-b/' }),
       anon.from('deploys').insert({}),
@@ -118,6 +130,7 @@ describe('anonymous visitor', () => {
   });
 
   it('cannot update or delete anything', async () => {
+    const { data: before } = await service.from('articles').select('id');
     const update = await anon.from('articles').update({ featured: false }).neq('slug', '').select('id');
     const remove = await anon.from('articles').delete().neq('slug', '').select('id');
     const settings = await anon.from('site_settings').update({ allow_ai_crawlers: false }).eq('id', true).select('id');
@@ -126,7 +139,8 @@ describe('anonymous visitor', () => {
     expect(settings.data ?? []).toEqual([]);
 
     const { data: stillThere } = await service.from('articles').select('id');
-    expect(stillThere?.length).toBeGreaterThanOrEqual(3);
+    expect(before?.length).toBeGreaterThan(0);
+    expect(stillThere?.length).toBe(before?.length);
   });
 
   it('cannot upload to the media bucket', async () => {

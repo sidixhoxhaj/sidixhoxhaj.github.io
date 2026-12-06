@@ -29,8 +29,38 @@ export const colors = {
   /** Lime highlight behind dark text */
   accent: '#C8F169',
   /** Logo dot and small accents on light backgrounds */
-  'accent-ink': '#5E8A00',
+  'accent-ink': '#4F7500',
+  /** Text on the lime accent; dark in both themes */
+  'on-accent': '#111111',
+  /** Code blocks and install commands */
+  code: '#111111',
+  'code-ink': '#F6F6F3',
+  'code-muted': '#8A8A8A',
 } as const;
+
+/**
+ * Dark theme, derived from the light one: near-black ground, light text,
+ * the same lime accent. Every text pair passes WCAG AA (theme.test.ts).
+ */
+export const darkColors: Record<keyof typeof colors, string> = {
+  bg: '#121211',
+  surface: '#1C1C1A',
+  ink: '#F2F2EE',
+  'ink-body': '#D9D9D3',
+  'ink-muted': '#B4B4AC',
+  'ink-subtle': '#A3A39B',
+  rule: '#3A3A35',
+  'card-border': '#2C2C29',
+  footer: '#000000',
+  'footer-ink': '#F2F2EE',
+  'footer-muted': '#A1A1A1',
+  accent: '#C8F169',
+  'accent-ink': '#C8F169',
+  'on-accent': '#111111',
+  code: '#000000',
+  'code-ink': '#F2F2EE',
+  'code-muted': '#9A9A92',
+};
 
 export const fonts = {
   display: "'Space Grotesk', system-ui, sans-serif",

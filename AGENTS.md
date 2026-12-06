@@ -13,18 +13,21 @@ Sidi Xhoxhaj's personal site (sidixhoxhaj.github.io) and a private admin panel.
 - `packages/tokens`: design tokens and the Tailwind v4 theme (`@sx/tokens/theme.css`).
 - `supabase/`: migrations, seed, config, later Edge Functions.
 
-Languages: English (default), Dutch, Albanian, under `/en/`, `/nl/`, `/sq/`. The admin UI stays in English.
+Languages: English (default, at the root: `/writing/`), Dutch, German and Italian under `/nl/`, `/de/`, `/it/`. Routes live in `src/pages/[...lang]/`; English has no `lang` param (`langParam`, `localeFromParam` in `src/lib/i18n.ts`). `/en/` forwards to `/`. The admin UI stays in English.
 
 ## Commands
 
 ```bash
 pnpm install
 pnpm db:start        # local Supabase (needs Docker); applies migrations + seed
-pnpm db:reset        # re-apply migrations and seed.sql
+pnpm db:reset        # re-apply migrations and seed.sql (settings, experience, photo: no articles or projects)
+pnpm db:reset:test   # same plus supabase/seed-test.sql (example article, project, drafts) for the tests
 pnpm db:types        # regenerate packages/db/src/database.types.ts after a migration
 pnpm dev             # site on :4321, admin on :5173
 pnpm lint | typecheck | test | build
 pnpm test:db         # access-rule (RLS) tests against the local stack
+pnpm --filter @sx/site build      # needs apps/site/.env; reads ai-lab via your gh login (SKILLS_FIXTURES=1 = test skill)
+pnpm --filter @sx/site test:e2e   # Playwright smoke tests over apps/site/dist
 pnpm format
 ```
 
@@ -42,6 +45,18 @@ pnpm format
 - Add a Vitest test for shared logic and a Playwright smoke test for every new route or admin flow.
 - Commits and pull requests carry no co-author or AI attribution lines.
 - Keep this file and the README in step with what you build.
+
+## Site notes
+
+- Content is read once per build in `apps/site/src/lib/content.ts` and validated with the shared schemas; any read error fails the build.
+- Skills come from the ai-lab repo (`src/lib/skills.ts`): `skills/`, `agents/` (SKILL.md) and `mcp/` (README.md). `SKILLS_REF` reads another branch.
+- No sample content in local dev: example content exists only for tests (`supabase/seed-test.sql`, `apps/site/tests/fixtures/ai-lab`). Smoke tests need `pnpm db:reset:test` and a `SKILLS_FIXTURES=1` build.
+- Inline scripts go in `apps/site/src/scripts/*.js` and are added with `<script is:inline set:html={…} />`; the config hashes them into the CSP. Do not add inline `style` attributes.
+- Components live in `apps/site/src/components/`: `layout/` (Header, Footer, Loader), `ui/` (building blocks with no content knowledge: PageIntro, DisplayTitle, SectionLabel, Card, ButtonLink, BackLink, CodeBlock, CommandLine, SplitRow, TeaserSection, Cover, Portrait, Fallback, FilterLinks, ListToolbar, Pagination), `content/` (one component per content shape: SkillCard, ArticleItem, FeaturedArticle, ArticleCard, ProjectItem, ProjectPager, ExperienceItem, Byline, ShareBar, InstallBox, TechStack, RelatedCard) `listings/` (one page of a paged list: WritingListing, WorkListing, AiListing; the list route and its `page/[page]` route both render it) and `islands/` (React, interactive). Pages only load data and compose these; a repeated pattern becomes a component, not copied markup.
+- Links go through `paths` in `src/lib/i18n.ts` (e.g. `paths.article(locale, slug)`); shared text styles are utilities in `src/styles/global.css` (`display`, `heading-section`, `heading-block`, `eyebrow`, `kicker`, `highlight`).
+- New routes need an entry in `apps/site/tests/smoke.spec.ts`.
+- Lists show 10 items a page (`PAGE_SIZE` in `src/lib/listings.ts`); the pager appears only when there are more. Pages are static: `/writing/`, `/writing/page/2/`. Filters are links to their own paged lists: `/writing/topic/{topic}/`, `/work/kind/{kind}/`, `/ai/type/{type}/`. The search box (`ListSearch` island, matching in `@sx/shared/search`) searches every item of the current list, not just the page shown. Paging helpers (`pageCount`, `pageSlice`, `pagePath`, `pageLinks`) are in `packages/shared/src/pagination.ts`.
+- Tech icons live in `apps/site/src/icons/tech/{key}.svg` (single colour, `currentColor`); the keys and display names are `TECHS` in `packages/shared/src/tech.ts`. Adding a tool means adding both.
 
 ## Data notes
 

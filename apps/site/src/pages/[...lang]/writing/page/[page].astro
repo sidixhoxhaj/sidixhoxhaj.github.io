@@ -1,0 +1,11 @@
+---
+import WritingListing from '../../../../components/listings/WritingListing.astro';
+import { localeFromParam } from '../../../../lib/i18n';
+import { laterPageParams, writingPages } from '../../../../lib/listings';
+
+export async function getStaticPaths() {
+  return laterPageParams(await writingPages());
+}
+---
+
+<WritingListing locale={localeFromParam(Astro.params.lang)} page={Number(Astro.params.page)} />
